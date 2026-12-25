@@ -1,0 +1,73 @@
+/* Reset, document defaults, focus, scrollbars */
+
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--ink);
+  color: var(--ink);
+  font: 400 14px/1.5 var(--sans);
+  overflow: hidden;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  text-align: left;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ru);
+  outline-offset: 2px;
+}
+
+#stage :focus-visible,
+#tl :focus-visible {
+  outline-color: var(--iv);
+}
+
+.mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+#list,
+#insp,
+#cb2 {
+  scrollbar-width: thin;
+  scrollbar-color: #77776F transparent;
+}
+
+html,
+body {
+  overscroll-behavior: none;
+}
+
+#list,
+#insp,
+#cb2 {
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion:reduce) {
+  * {
+    transition: none!important;
+  }
+}
