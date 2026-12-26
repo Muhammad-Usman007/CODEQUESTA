@@ -6,7 +6,7 @@ let lastFocus = null;
 
 export function initComparator(a) {
   actions = a;
-  $('#cbtn').addEventListener('click', openComparator);
+  $('#cbtn').addEventListener('click', () => actions.openComparator());
   $('#cx').addEventListener('click', closeComparator);
   $('#cb2').addEventListener('click', e => { const r = e.target.closest('[data-rm]'); if (r) actions.removeCompare(r.dataset.rm); });
   $('#slots').addEventListener('click', e => { const r = e.target.closest('[data-rm]'); if (r) actions.removeCompare(r.dataset.rm); });

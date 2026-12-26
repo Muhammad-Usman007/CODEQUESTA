@@ -7,7 +7,7 @@ import { createGlobe, GlobeUnavailableError } from './globe/globe.js';
 import { initLanguageIndex, updateLanguageIndex, renderParadigms } from './components/language-index.js';
 import { initInspector, updateInspector } from './components/inspector.js';
 import { initTimeline, updateTimeline, layoutSelectedFlag } from './components/timeline.js';
-import { initComparator, updateComparator, toggleCompare, removeCompare, openComparator, closeComparator, isComparatorOpen } from './components/comparator.js';
+import { initComparator, updateComparator, toggleCompare, removeCompare, openComparator as showComparator, closeComparator, isComparatorOpen } from './components/comparator.js';
 import { initStageNotes, updateStageNotes, setCentre, showGlobeUnavailable } from './components/stage-notes.js';
 import { initClusterPopover, showClusterPopover, hideClusterPopover, isClusterPopoverOpen } from './components/cluster-popover.js';
 
@@ -24,12 +24,14 @@ export function startApp() {
   }
 
   function setView(v) {
+    hideClusterPopover();
     document.body.dataset.v = v;
     $$('#tabs button').forEach(b => b.setAttribute('aria-current', String(b.dataset.v === v)));
     layoutGlobe();
   }
 
   function render() {
+    hideClusterPopover(); // filters and selections can invalidate the cluster currently being inspected
     const v = visible();
     const ids = new Set(v.map(l => l.id));
     if (S.sel && !ids.has(S.sel)) S.sel = null; // a language hidden by a filter cannot stay selected
@@ -63,6 +65,7 @@ export function startApp() {
 
   const actions = {
     render,
+    openComparator() { hideClusterPopover(); showComparator(); },
     go,
     setYear(y) { S.year = Math.max(YMIN, Math.min(YMAX, y)); render(); },
     setLineageVisible(flag) { globe.arcs(flag); },
@@ -97,11 +100,11 @@ export function startApp() {
     showGlobeUnavailable();
   }
 
-  $$('#tabs button').forEach(b => b.addEventListener('click', () => (b.dataset.v === 'cmp' ? openComparator() : setView(b.dataset.v))));
+  $$('#tabs button').forEach(b => b.addEventListener('click', () => (b.dataset.v === 'cmp' ? actions.openComparator() : setView(b.dataset.v))));
   addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (isComparatorOpen()) closeComparator();
-    else if (isClusterPopoverOpen()) hideClusterPopover();
+    else if (isClusterPopoverOpen()) hideClusterPopover({ restoreFocus: true });
     else if (S.sel) actions.closeRecord();
   });
   addEventListener('resize', layoutGlobe);

@@ -135,10 +135,10 @@
 
 @media (min-width:901px) and (max-width:1180px) {
   .app {
-    grid-template-columns: 280px minmax(0,1fr);
+    grid-template-columns: 300px minmax(0,1fr);
   }
   #insp {
-    width: 320px;
+    width: 360px;
   }
   .mast h1 {
     font-size: 42px;
@@ -167,6 +167,24 @@
   }
   .mk:not(.cl)::after {
     left: 30px;
+  }
+  .mk:not(.cl).tip-left::after {
+    left: auto;
+    right: 30px;
+    border-left: 0;
+    border-right: 2px solid var(--bl);
+  }
+  .mk.on:not(.cl).tip-left::after {
+    border-right-color: var(--ru);
+  }
+  .mk.cl {
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+  }
+  .mk.cl.tip-left::after {
+    left: auto;
+    right: 34px;
   }
 }
 
@@ -352,12 +370,5 @@
   #idx {
     height: 52vh;
     height: min(52dvh,370px);
-  }
-}
-
-/* Refined desktop inspector */
-@media (min-width: 1181px) {
-  #insp {
-    width: 330px;
   }
 }

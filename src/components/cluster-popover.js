@@ -1,23 +1,73 @@
 /** The list that opens from a numbered marker cluster, so each language inside it can be chosen. */
 import { $, esc } from '../core.js';
 
-export function initClusterPopover(onSelect) {
-  $('#pop').addEventListener('click', e => {
-    const g = e.target.closest('[data-go]');
-    if (g) onSelect(g.dataset.go);
-  });
-}
+let activeTrigger = null;
+let anchor = { x: 0, y: 0 };
 
-export function showClusterPopover({ members, x, y }) {
+function positionPopover() {
   const p = $('#pop');
-  p.innerHTML =
-    `<h4>${members.length} languages here</h4>` +
-    members.map(l => `<button data-go="${esc(l.id)}"><span>${esc(l.name)}</span><span class="mono">${l.year}</span></button>`).join('');
-  p.hidden = false;
   const stage = $('#stage');
-  p.style.left = `${Math.min(x + 16, stage.clientWidth - 210)}px`;
-  p.style.top = `${Math.max(8, Math.min(y - 20, stage.clientHeight - 30 - members.length * 32))}px`;
+  if (p.hidden) return;
+
+  const gap = 12;
+  const popWidth = p.offsetWidth;
+  const popHeight = p.offsetHeight;
+  const stageWidth = stage.clientWidth;
+  const stageHeight = stage.clientHeight;
+
+  // Prefer the right of the cluster, then the left. Clamp using the real rendered dimensions.
+  let left = anchor.x + 16;
+  if (left + popWidth > stageWidth - gap) left = anchor.x - popWidth - 16;
+  left = Math.max(gap, Math.min(left, stageWidth - popWidth - gap));
+
+  let top = anchor.y - 20;
+  top = Math.max(gap, Math.min(top, stageHeight - popHeight - gap));
+
+  p.style.left = `${left}px`;
+  p.style.top = `${top}px`;
 }
 
-export const hideClusterPopover = () => { $('#pop').hidden = true; };
+export function initClusterPopover(onSelect) {
+  const p = $('#pop');
+  p.addEventListener('click', e => {
+    const button = e.target.closest('button[data-go]');
+    if (!button || !p.contains(button)) return;
+    onSelect?.(button.dataset.go);
+    $('#cl')?.focus({ preventScroll: true });
+  });
+
+  window.addEventListener('resize', positionPopover, { passive: true });
+}
+
+export function showClusterPopover({ members = [], x = 0, y = 0, trigger = null }) {
+  if (!members.length) return;
+
+  const p = $('#pop');
+  if (activeTrigger && activeTrigger !== trigger) activeTrigger.setAttribute('aria-expanded', 'false');
+  activeTrigger = trigger;
+  activeTrigger?.setAttribute('aria-expanded', 'true');
+
+  const count = members.length;
+  const heading = count === 1 ? '1 language here' : `${count} languages here`;
+  p.innerHTML =
+    `<h4>${heading}</h4>` +
+    members.map(l => `<button type="button" data-go="${esc(l.id)}"><span>${esc(l.name)}</span><span class="mono">${esc(l.year)}</span></button>`).join('');
+
+  anchor = { x, y };
+  p.hidden = false;
+  p.style.left = '0px';
+  p.style.top = '0px';
+  positionPopover();
+  p.querySelector('button[data-go]')?.focus({ preventScroll: true });
+}
+
+export function hideClusterPopover({ restoreFocus = false } = {}) {
+  $('#pop').hidden = true;
+  if (activeTrigger) {
+    activeTrigger.setAttribute('aria-expanded', 'false');
+    if (restoreFocus && activeTrigger.isConnected) activeTrigger.focus({ preventScroll: true });
+  }
+  activeTrigger = null;
+}
+
 export const isClusterPopoverOpen = () => !$('#pop').hidden;
