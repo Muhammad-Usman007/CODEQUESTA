@@ -372,3 +372,20 @@
     height: min(52dvh,370px);
   }
 }
+
+/* Auto-rotation control: mobile placement and touch target */
+
+@media (max-width:900px) {
+  #autorotate {
+    right: 18px;
+    bottom: 16px;
+    min-height: 44px;
+    padding: 0 13px;
+  }
+}
+
+@media (pointer:coarse) {
+  #autorotate {
+    min-height: 44px;
+  }
+}

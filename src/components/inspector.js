@@ -21,9 +21,20 @@ function renderRecord() {
  <dl class="meta"><div><dt>Creator</dt><dd>${esc(l.creator)}</dd></div><div><dt>Origin</dt><dd>${esc(l.origin)}</dd></div><div><dt>Coordinates</dt><dd class="mono">${l.lat}, ${l.lng}</dd></div></dl>
  <h3>Lineage</h3><div class="lin"><span>Influenced by</span><div>${links(l.influencedBy)}</div></div><div class="lin"><span>Influenced</span><div>${links(kids(l.id).map(k => k.id))}</div></div>
  <button id="cadd" class="solid"></button>
- <h3>Specimen</h3><div class="lh"><span>${run ? `${esc(l.name)} runner` : 'Snippet, not executable'}</span><button id="cp">Copy</button></div>
+ <h3>Specimen</h3>
+ <div class="lh">
+   <span>${run ? `${esc(l.name)} runner` : 'Snippet, not executable'}</span>
+   <button id="cp">Copy</button>
+  </div>
+
+  <p class="lab-hint">
+   ${run
+     ? '<strong>Try it yourself.</strong> Edit this sample, experiment with the code, and press Run to see what happens. Reset restores the original.'
+     : '<strong>Explore this example.</strong> This language is read-only here. Copy the snippet to experiment in its own environment.'}
+ </p>
+
  <textarea id="code" spellcheck="false" aria-label="${esc(l.name)} code sample" ${run ? '' : 'readonly'}>${esc(l.code)}</textarea>
- ${run ? `<div class="acts"><button id="run">Run</button><button id="rs">Reset</button></div>` : ''}<pre id="out" role="status" hidden></pre>`;
+  ${run ? `<div class="acts"><button id="run">Run</button><button id="rs">Reset</button></div>` : ''}<pre id="out" role="status" hidden></pre>`;
   $('#insp').scrollTop = 0; // a newly opened record always starts at its beginning
 }
 

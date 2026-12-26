@@ -11,7 +11,17 @@ import { initComparator, updateComparator, toggleCompare, removeCompare, openCom
 import { initStageNotes, updateStageNotes, setCentre, showGlobeUnavailable } from './components/stage-notes.js';
 import { initClusterPopover, showClusterPopover, hideClusterPopover, isClusterPopoverOpen } from './components/cluster-popover.js';
 
-const NO_GLOBE = { fly() {}, filter() {}, active() {}, arcs() {}, shift() {}, dispose() {}, getMetrics: () => null };
+const NO_GLOBE = {
+  fly() {},
+  filter() {},
+  active() {},
+  arcs() {},
+  shift() {},
+  setAutoRotate() { return false; },
+  getAutoRotate: () => false,
+  dispose() {},
+  getMetrics: () => null
+};
 
 export function startApp() {
   let globe = NO_GLOBE;
@@ -93,12 +103,50 @@ export function startApp() {
       onBackground: hideClusterPopover,
       onCentre: setCentre,
       onSurface: kind => console.info('[CodeQuesta Atlas] Earth surface:', kind),
+      canAutoRotate: () =>
+        !S.sel &&
+        !isClusterPopoverOpen() &&
+        !isComparatorOpen(),
     });
   } catch (err) {
     if (err instanceof GlobeUnavailableError) console.warn('[CodeQuesta Atlas]', err.message, err.cause ?? '');
     else console.error('[CodeQuesta Atlas] The globe failed to initialise.', err);
     showGlobeUnavailable();
   }
+
+  const autoRotateButton = $('#autorotate');
+
+  function syncAutoRotateButton() {
+    const enabled = globe.getAutoRotate();
+
+    autoRotateButton.setAttribute(
+      'aria-pressed',
+      String(enabled)
+    );
+
+    autoRotateButton.textContent =
+      `Auto-rotate: ${enabled ? 'On' : 'Off'}`;
+
+    autoRotateButton.setAttribute(
+      'aria-label',
+      enabled
+        ? 'Turn automatic globe rotation off'
+        : 'Turn automatic globe rotation on'
+    );
+
+    autoRotateButton.title = enabled
+      ? 'Pause automatic globe rotation'
+      : 'Resume automatic globe rotation';
+
+    autoRotateButton.disabled = globe === NO_GLOBE;
+  }
+
+  autoRotateButton.addEventListener('click', () => {
+    globe.setAutoRotate(!globe.getAutoRotate());
+    syncAutoRotateButton();
+  });
+
+  syncAutoRotateButton();
 
   $$('#tabs button').forEach(b => b.addEventListener('click', () => (b.dataset.v === 'cmp' ? actions.openComparator() : setView(b.dataset.v))));
   addEventListener('keydown', e => {

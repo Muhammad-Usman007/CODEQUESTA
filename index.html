@@ -17,7 +17,14 @@
   <div id="list"></div>
   <div class="tray"><div class="trh"><span>Comparison <span class="mono"><span id="cc">0</span> of 3</span></span><button id="cbtn">Open</button></div><ul id="slots"></ul></div>
  </aside>
- <section id="stage" aria-label="Interactive globe"><div id="lbl"></div><div id="pop" hidden role="dialog" aria-label="Languages at this location"></div><p id="coord"><i>Centre of view</i><b id="cv"></b></p><aside id="plate"></aside><div id="legend"><i>Select a marker to follow its lineage.</i><div class="lg"><svg width="34" height="6"><line x1="0" y1="3" x2="34" y2="3" stroke="#E9E3D5" stroke-width="2"/></svg>from its ancestors</div><div class="lg"><svg width="34" height="6"><line x1="0" y1="3" x2="34" y2="3" stroke="#D1AE78" stroke-width="2" stroke-dasharray="5 4"/></svg>to languages it influenced</div></div><aside id="insp" aria-label="Language record"><div class="ib" id="ib"></div></aside></section>
+ <section id="stage" aria-label="Interactive globe"><button
+  id="autorotate"
+  type="button"
+  aria-pressed="false"
+  aria-label="Turn automatic globe rotation on"
+>
+  Auto-rotate: Off
+</button><div id="lbl"></div><div id="pop" hidden role="dialog" aria-label="Languages at this location"></div><p id="coord"><i>Centre of view</i><b id="cv"></b></p><aside id="plate"></aside><div id="legend"><i>Select a marker to follow its lineage.</i><div class="lg"><svg width="34" height="6"><line x1="0" y1="3" x2="34" y2="3" stroke="#E9E3D5" stroke-width="2"/></svg>from its ancestors</div><div class="lg"><svg width="34" height="6"><line x1="0" y1="3" x2="34" y2="3" stroke="#D1AE78" stroke-width="2" stroke-dasharray="5 4"/></svg>to languages it influenced</div></div><aside id="insp" aria-label="Language record"><div class="ib" id="ib"></div></aside></section>
  <footer id="tl"><div class="tlh"><div><span class="lb"><span class="vw">Viewing </span>through</span><b id="yl"></b><i id="era"></i></div><div id="sl"></div><span class="mono" id="tv"></span></div><div id="trk" role="slider" tabindex="0" aria-label="Show languages created up to this year"><div id="axis"></div><div id="fill"></div><div id="tks"></div><div id="dots"></div><div id="ph"></div><div id="pole"></div><div id="flag"></div></div></footer>
  <nav id="tabs" aria-label="Views"><button data-v="atlas" aria-current="true">Globe</button><button data-v="index">Index</button><button data-v="record">Record</button><button data-v="cmp">Compare <span class="mono" id="cc2">0</span>/3</button></nav>
 </div>

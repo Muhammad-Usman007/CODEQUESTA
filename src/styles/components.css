@@ -607,13 +607,16 @@ dl.meta dt {
   cursor: not-allowed;
 }
 
-.lh {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 12.5px;
+.lab-hint {
+  margin: 0 0 9px;
+  font-size: 11.5px;
+  line-height: 1.5;
   color: var(--mu);
-  margin-bottom: 6px;
+}
+
+.lab-hint strong {
+  color: var(--fo);
+  font-weight: 600;
 }
 
 .lh button,
@@ -647,10 +650,12 @@ dl.meta dt {
 #out {
   margin-top: 6px;
   padding: 10px 14px;
-  background: var(--pp);
-  border-left: 3px solid var(--fo);
+  background: var(--ink);
+  color: var(--iv);
+  border-left: 3px solid var(--bl);
   font: 400 12px/1.55 var(--mono);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .tlh {
@@ -1037,4 +1042,47 @@ pre {
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 11em;
+}
+
+/* Automatic globe rotation control */
+
+#autorotate {
+  position: absolute;
+  right: 32px;
+  bottom: 24px;
+  z-index: 3;
+
+  min-height: 38px;
+  padding: 0 12px;
+
+  border: 1px solid rgba(233,227,213,.48);
+  background: rgba(14,23,25,.88);
+  color: var(--iv);
+
+  font: 400 10.5px var(--mono);
+  letter-spacing: .02em;
+
+  cursor: pointer;
+
+  transition:
+    background .18s ease,
+    color .18s ease,
+    border-color .18s ease;
+}
+
+#autorotate:hover,
+#autorotate:focus-visible {
+  border-color: var(--bl);
+  outline: 2px solid var(--bl);
+  outline-offset: 3px;
+}
+
+#autorotate[aria-pressed=true] {
+  border-color: var(--bl);
+  color: var(--bl);
+}
+
+#autorotate:disabled {
+  opacity: .45;
+  cursor: not-allowed;
 }
