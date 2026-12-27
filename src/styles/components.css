@@ -1192,3 +1192,16 @@ pre {
   font-size: 10px;
   line-height: 1.4;
 }
+/* Clear keyboard focus on historical language markers */
+
+.td:focus-visible {
+  outline: 2px solid var(--iv);
+  outline-offset: 4px;
+  z-index: 6;
+  box-shadow: 0 0 0 2px var(--ru);
+}
+
+#trk:focus-visible {
+  outline: 2px solid var(--bl);
+  outline-offset: 4px;
+}

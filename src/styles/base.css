@@ -1,4 +1,4 @@
-/* Reset, document defaults, focus, scrollbars */
+/* Reset, document defaults, focus, scrollbars and accessibility */
 
 *,
 *::before,
@@ -66,8 +66,82 @@ body {
   overscroll-behavior: contain;
 }
 
-@media (prefers-reduced-motion:reduce) {
-  * {
-    transition: none!important;
+/* Screen-reader-only text */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Skip navigation */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1000;
+
+  transform: translateY(-160%);
+
+  padding: 10px 14px;
+
+  background: var(--iv);
+  color: var(--ink);
+
+  border: 2px solid var(--ru);
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* Keyboard-accessible timeline control */
+#trk {
+  outline-offset: 4px;
+}
+
+#trk:focus-within {
+  outline: 2px solid var(--bl);
+  outline-offset: 3px;
+}
+
+/*
+ * The native range input is transparent but remains keyboard-focusable
+ * and exposed to assistive technologies.
+ * Pointer events pass through to the existing custom timeline.
+ */
+#year-input.timeline-keyboard {
+  appearance: none;
+  -webkit-appearance: none;
+
+  position: absolute;
+  inset: 0;
+
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  margin: 0;
+
+  opacity: 0;
+  pointer-events: none;
+
+  z-index: 5;
+  cursor: ew-resize;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }

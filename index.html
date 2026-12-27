@@ -8,7 +8,7 @@
 
   <meta
     name="description"
-    content="An interactive 3D atlas of programming-language history: explore where languages began, follow their lineage, scrub a timeline and compare up to three."
+    content="An interactive 3D atlas of programming-language history: explore where languages began, follow their lineage, scrub a historical timeline and compare languages."
   >
 
   <link
@@ -21,6 +21,8 @@
 
 <body data-v="atlas">
 
+<a class="skip-link" href="#stage">Skip to main content</a>
+
 <div class="app">
 
   <header class="mast">
@@ -31,25 +33,40 @@
   <aside id="idx" aria-label="Language index">
 
     <div class="find">
+
       <input
         id="q"
         type="search"
         placeholder="Find a language, creator or city"
         aria-label="Search by language, creator or origin"
+        aria-controls="list"
         autocomplete="off"
       >
 
-      <div id="par" role="group" aria-label="Paradigm"></div>
+      <div
+        id="par"
+        role="group"
+        aria-label="Filter by programming paradigm"
+      ></div>
 
       <div class="frow">
-        <button id="arc" aria-pressed="true">Lineage lines: shown</button>
+        <button id="arc" aria-pressed="true">
+          Lineage lines: shown
+        </button>
+
         <span id="vc" class="mono"></span>
       </div>
+
     </div>
 
-    <div id="list"></div>
+    <div
+      id="list"
+      role="group"
+      aria-label="Languages matching current filters"
+    ></div>
 
     <div class="tray">
+
       <div class="trh">
         <span>
           Comparison
@@ -57,14 +74,21 @@
             <span id="cc">0</span> of 3
           </span>
         </span>
+
         <button id="cbtn">Open</button>
       </div>
 
       <ul id="slots"></ul>
+
     </div>
+
   </aside>
 
-  <section id="stage" aria-label="Interactive globe">
+  <main
+    id="stage"
+    tabindex="-1"
+    aria-label="Interactive globe and language record"
+  >
 
     <button
       id="autorotate"
@@ -93,15 +117,13 @@
     <aside id="plate"></aside>
 
     <div id="legend">
+
       <i>Select a marker to follow its lineage.</i>
 
       <div class="lg">
-        <svg width="34" height="6">
+        <svg aria-hidden="true" width="34" height="6">
           <line
-            x1="0"
-            y1="3"
-            x2="34"
-            y2="3"
+            x1="0" y1="3" x2="34" y2="3"
             stroke="#E9E3D5"
             stroke-width="2"
           />
@@ -110,12 +132,9 @@
       </div>
 
       <div class="lg">
-        <svg width="34" height="6">
+        <svg aria-hidden="true" width="34" height="6">
           <line
-            x1="0"
-            y1="3"
-            x2="34"
-            y2="3"
+            x1="0" y1="3" x2="34" y2="3"
             stroke="#D1AE78"
             stroke-width="2"
             stroke-dasharray="5 4"
@@ -123,17 +142,19 @@
         </svg>
         to languages it influenced
       </div>
+
     </div>
 
     <aside id="insp" aria-label="Language record">
       <div class="ib" id="ib"></div>
     </aside>
 
-  </section>
+  </main>
 
-  <footer id="tl">
+  <footer id="tl" aria-label="Historical timeline">
 
     <div class="tlh">
+
       <div>
         <span class="lb">
           <span class="vw">Viewing </span>
@@ -145,38 +166,75 @@
       </div>
 
       <div id="sl"></div>
+
       <span class="mono" id="tv"></span>
+
     </div>
+
+    <p id="timeline-help" class="sr-only">
+      Use the left and right arrow keys to change the year.
+      Use Page Up and Page Down to move by ten years.
+      Home selects the earliest year and End selects the latest year.
+    </p>
 
     <div
       id="trk"
-      role="slider"
-      tabindex="0"
-      aria-label="Show languages created up to this year"
+      role="group"
+      aria-label="Historical timeline controls"
     >
-      <div id="axis"></div>
-      <div id="fill"></div>
-      <div id="tks"></div>
-      <div id="dots"></div>
-      <div id="ph"></div>
-      <div id="pole"></div>
-      <div id="flag"></div>
+
+      <input
+        id="year-input"
+        class="timeline-keyboard"
+        type="range"
+        min="1957"
+        max="2016"
+        step="1"
+        value="2016"
+        aria-label="Show languages through year"
+        aria-describedby="timeline-help"
+      >
+
+      <div id="axis" aria-hidden="true"></div>
+      <div id="fill" aria-hidden="true"></div>
+      <div id="tks" aria-hidden="true"></div>
+
+      <div
+        id="dots"
+        role="group"
+        aria-label="Language markers by year"
+      ></div>
+
+      <div id="ph" aria-hidden="true"></div>
+      <div id="pole" aria-hidden="true"></div>
+      <div id="flag" aria-hidden="true"></div>
+
     </div>
 
   </footer>
 
   <nav id="tabs" aria-label="Views">
-    <button data-v="atlas" aria-current="true">Globe</button>
-    <button data-v="index">Index</button>
-    <button data-v="record">Record</button>
 
-    <button data-v="cmp">
+    <button data-v="atlas" aria-current="true">Globe</button>
+    <button data-v="index" aria-current="false">Index</button>
+    <button data-v="record" aria-current="false">Record</button>
+
+    <button data-v="cmp" aria-current="false">
       Compare
       <span class="mono" id="cc2">0</span>/3
     </button>
+
   </nav>
 
 </div>
+
+<p
+  id="announcer"
+  class="sr-only"
+  role="status"
+  aria-live="polite"
+  aria-atomic="true"
+></p>
 
 <section
   id="cmp"
@@ -187,6 +245,7 @@
   <div class="cw">
 
     <div class="cwh">
+
       <h2 id="cmpt">
         Comparison
         <span class="mono" id="cs"></span>
@@ -199,9 +258,11 @@
       >
         &times;
       </button>
+
     </div>
 
     <div id="cb2"></div>
+
   </div>
 </section>
 

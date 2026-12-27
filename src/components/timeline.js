@@ -1,125 +1,407 @@
 /**
- * Historical dock: viewing limit (draggable playhead), one dot per language at its real year,
- * decade ticks, and a flag that labels the selected language without covering anything else.
+ * Accessible historical timeline.
+ * Native range input handles keyboard interaction.
+ * Individual language markers remain independent buttons.
+ * Pointer dragging and selected-language flags are preserved.
  */
-import { S, L, byId, YMIN, YMAX, TMIN, TMAX, eraOf, $, $$, esc } from '../core.js';
+import {
+  S, L, byId, YMIN, YMAX, TMIN, TMAX,
+  eraOf, $, $$, esc
+} from '../core.js';
 
 let actions;
-const px = y => ((y - TMIN) / (TMAX - TMIN)) * 100;
+
+const px = year =>
+  ((year - TMIN) / (TMAX - TMIN)) * 100;
 
 export function initTimeline(a) {
   actions = a;
+
+  const track = $('#trk');
+  const yearInput = $('#year-input');
+
+  /* ----------------------------------
+     DECADE TICKS
+  ---------------------------------- */
+
   const decades = [];
-  for (let y = Math.ceil(TMIN / 10) * 10; y <= TMAX; y += 10) decades.push(y);
-  // The earliest record is always labelled; a decade label that would collide with it is left blank (its tick remains).
+
+  for (
+    let year = Math.ceil(TMIN / 10) * 10;
+    year <= TMAX;
+    year += 10
+  ) {
+    decades.push(year);
+  }
+
   $('#tks').innerHTML = [YMIN, ...decades]
-    .map(y => `<div class="tc" style="left:${px(y)}%"><span>${y !== YMIN && y - YMIN < 6 ? '' : y}</span></div>`)
+    .map(year => `
+      <div class="tc" style="left:${px(year)}%">
+        <span>${year !== YMIN && year - YMIN < 6 ? '' : year}</span>
+      </div>
+    `)
     .join('');
+
+  /* ----------------------------------
+     LANGUAGE MARKERS
+  ---------------------------------- */
+
   const seen = {};
-  $('#dots').innerHTML = L.map(l => {
-    const k = (seen[l.year] = (seen[l.year] ?? -1) + 1); // same-year languages stack upward
-    return `<button class="td${px(l.year) > 82 ? ' fl' : ''}" data-id="${esc(l.id)}" data-tip="${esc(l.name)}  ${l.year}" aria-label="${esc(l.name)}, ${l.year}" style="left:${px(l.year)}%;--k:${k}"></button>`;
+
+  $('#dots').innerHTML = L.map(language => {
+    const stack = (
+      seen[language.year] =
+        (seen[language.year] ?? -1) + 1
+    );
+
+    return `
+      <button
+        type="button"
+        class="td${px(language.year) > 82 ? ' fl' : ''}"
+        data-id="${esc(language.id)}"
+        data-tip="${esc(language.name)} ${language.year}"
+        aria-label="${esc(language.name)}, ${language.year}"
+        aria-pressed="false"
+        style="left:${px(language.year)}%;--k:${stack}"
+      ></button>
+    `;
   }).join('');
 
-  const trk = $('#trk');
-  trk.setAttribute('aria-valuemin', YMIN);
-  trk.setAttribute('aria-valuemax', YMAX);
-  let drag = false, scrub = false, startX = 0;
-  const setFromPointer = e => {
-    const r = trk.getBoundingClientRect();
-    actions.setYear(Math.round(TMIN + ((e.clientX - r.left) / r.width) * (TMAX - TMIN)));
+  /* ----------------------------------
+     NATIVE KEYBOARD SLIDER
+  ---------------------------------- */
+
+  yearInput.min = String(YMIN);
+  yearInput.max = String(YMAX);
+  yearInput.step = '1';
+  yearInput.value = String(S.year);
+
+  yearInput.setAttribute(
+    'aria-valuetext',
+    `Show languages through ${S.year}`
+  );
+
+  // Screen readers and native slider interactions.
+  yearInput.addEventListener('input', () => {
+    const value = Number(yearInput.value);
+
+    if (Number.isFinite(value)) {
+      actions.setYear(value);
+    }
+  });
+
+  // Explicitly handle keys rather than depending on browser defaults.
+  yearInput.addEventListener('keydown', event => {
+    const current = Number(yearInput.value);
+
+    let next;
+
+    switch (event.key) {
+
+      case 'ArrowRight':
+      case 'ArrowUp':
+        next = current + 1;
+        break;
+
+      case 'ArrowLeft':
+      case 'ArrowDown':
+        next = current - 1;
+        break;
+
+      case 'PageUp':
+        next = current + 10;
+        break;
+
+      case 'PageDown':
+        next = current - 10;
+        break;
+
+      case 'Home':
+        next = YMIN;
+        break;
+
+      case 'End':
+        next = YMAX;
+        break;
+
+      default:
+        return;
+    }
+
+    event.preventDefault();
+
+    next = Math.max(
+      YMIN,
+      Math.min(YMAX, next)
+    );
+
+    actions.setYear(next);
+  });
+
+  /* ----------------------------------
+     POINTER AND TOUCH DRAGGING
+  ---------------------------------- */
+
+  let dragging = false;
+  let scrubbing = false;
+  let startX = 0;
+
+  const setFromPointer = event => {
+    const rect = track.getBoundingClientRect();
+
+    if (!rect.width) return;
+
+    const fraction = Math.max(
+      0,
+      Math.min(1, (event.clientX - rect.left) / rect.width)
+    );
+
+    const year = Math.round(
+      TMIN + fraction * (TMAX - TMIN)
+    );
+
+    actions.setYear(
+      Math.max(YMIN, Math.min(YMAX, year))
+    );
   };
-  // A drag may begin anywhere, including on a marker or the playhead; a still tap on a marker selects it.
-  trk.addEventListener('pointerdown', e => {
-    drag = true; scrub = false; startX = e.clientX;
-    if (!e.target.closest('.td')) { scrub = true; trk.setPointerCapture(e.pointerId); setFromPointer(e); }
+
+  track.addEventListener('pointerdown', event => {
+    const target = event.target instanceof Element
+      ? event.target
+      : null;
+
+    dragging = true;
+    scrubbing = false;
+    startX = event.clientX;
+
+    // A click on a marker selects it.
+    // A click elsewhere on the timeline scrubs the year.
+    if (!target?.closest('.td')) {
+      scrubbing = true;
+      track.setPointerCapture(event.pointerId);
+      setFromPointer(event);
+    }
   });
-  trk.addEventListener('pointermove', e => {
-    if (!drag) return;
-    if (!scrub && Math.abs(e.clientX - startX) > 5) { scrub = true; trk.setPointerCapture(e.pointerId); }
-    if (scrub) setFromPointer(e);
+
+  track.addEventListener('pointermove', event => {
+    if (!dragging) return;
+
+    if (
+      !scrubbing &&
+      Math.abs(event.clientX - startX) > 5
+    ) {
+      scrubbing = true;
+      track.setPointerCapture(event.pointerId);
+    }
+
+    if (scrubbing) {
+      setFromPointer(event);
+    }
   });
-  trk.addEventListener('pointerup', e => {
-    const dot = drag && !scrub && e.target.closest && e.target.closest('.td');
-    drag = scrub = false;
-    if (dot) actions.go(dot.dataset.id);
+
+  track.addEventListener('pointerup', event => {
+    const target = event.target instanceof Element
+      ? event.target
+      : null;
+
+    const dot = dragging && !scrubbing
+      ? target?.closest('.td')
+      : null;
+
+    dragging = false;
+    scrubbing = false;
+
+    if (dot) {
+      actions.go(dot.dataset.id);
+    }
   });
-  trk.addEventListener('pointercancel', () => { drag = scrub = false; });
-  trk.addEventListener('keydown', e => {
-    const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key];
-    if (e.key === 'Home') actions.setYear(YMIN);
-    else if (e.key === 'End') actions.setYear(YMAX);
-    else if (step) actions.setYear(S.year + step);
-    else return;
-    e.preventDefault();
+
+  track.addEventListener('pointercancel', () => {
+    dragging = false;
+    scrubbing = false;
   });
-  $('#dots').addEventListener('click', e => { // keyboard activation only; pointer taps are handled on pointerup
-    if (e.detail !== 0) return;
-    const d = e.target.closest('.td');
-    if (d) actions.go(d.dataset.id);
+
+  /* ----------------------------------
+     KEYBOARD LANGUAGE SELECTION
+  ---------------------------------- */
+
+  $('#dots').addEventListener('click', event => {
+    const target = event.target instanceof Element
+      ? event.target
+      : null;
+
+    const dot = target?.closest('.td');
+
+    if (dot) {
+      actions.go(dot.dataset.id);
+    }
   });
+
+  /* ----------------------------------
+     RESIZE AND SELECTED FLAG
+  ---------------------------------- */
+
   addEventListener('resize', layoutSelectedFlag);
-  new ResizeObserver(layoutSelectedFlag).observe(trk);
+
+  const observer = new ResizeObserver(layoutSelectedFlag);
+  observer.observe(track);
+
   document.fonts?.ready?.then(layoutSelectedFlag);
 }
 
-export function updateTimeline(v, ids) {
-  const sel = S.sel && byId.get(S.sel);
+/* ----------------------------------
+   UPDATE TIMELINE
+---------------------------------- */
+
+export function updateTimeline(visibleLanguages, ids) {
+  const selected = S.sel && byId.get(S.sel);
+
   $('#yl').textContent = S.year;
   $('#era').textContent = eraOf(S.year)[0];
-  $('#sl').innerHTML = sel
-    ? `<span class="lb">Selected</span><b>${esc(sel.name)}</b><span class="mono">· ${sel.year}</span>`
+
+  $('#sl').innerHTML = selected
+    ? `
+      <span class="lb">Selected</span>
+      <b>${esc(selected.name)}</b>
+      <span class="mono">· ${selected.year}</span>
+    `
     : `<span class="lb">No language selected</span>`;
-  $('#tv').textContent = `${v.length} of ${L.length} languages shown`;
-  const pc = ((S.year - TMIN) / (TMAX - TMIN)) * 100;
-  $('#ph').style.left = `${pc}%`;
-  $('#fill').style.width = `${pc}%`;
-  const trk = $('#trk');
-  trk.setAttribute('aria-valuenow', S.year);
-  trk.setAttribute('aria-valuetext', `Viewing through ${S.year}`);
-  $$('.td').forEach(d => {
-    const l = byId.get(d.dataset.id);
-    d.classList.toggle('fut', l.year > S.year);
-    d.classList.toggle('off', !ids.has(l.id));
-    d.classList.toggle('on', l.id === S.sel);
+
+  $('#tv').textContent =
+    `${visibleLanguages.length} of ${L.length} languages shown`;
+
+  const percent =
+    ((S.year - TMIN) / (TMAX - TMIN)) * 100;
+
+  $('#ph').style.left = `${percent}%`;
+  $('#fill').style.width = `${percent}%`;
+
+  const yearInput = $('#year-input');
+
+  yearInput.value = String(S.year);
+
+  yearInput.setAttribute(
+    'aria-valuetext',
+    `Show languages through ${S.year}`
+  );
+
+  $$('.td').forEach(dot => {
+    const language = byId.get(dot.dataset.id);
+    const isSelected = language.id === S.sel;
+
+    dot.classList.toggle(
+      'fut',
+      language.year > S.year
+    );
+
+    dot.classList.toggle(
+      'off',
+      !ids.has(language.id)
+    );
+
+    dot.classList.toggle(
+      'on',
+      isSelected
+    );
+
+    dot.setAttribute(
+      'aria-pressed',
+      String(isSelected)
+    );
   });
 }
 
-/** Selected-language flag: a pole from the dot to a lane above every other marker; the flag takes whichever side is free. */
+/* ----------------------------------
+   SELECTED LANGUAGE FLAG
+---------------------------------- */
+
 export function layoutSelectedFlag() {
   const flag = $('#flag');
   const pole = $('#pole');
-  const dot = S.sel && document.querySelector(`.td[data-id="${S.sel}"]`);
-  if (!dot) { flag.style.visibility = pole.style.visibility = 'hidden'; return; }
+
+  const dot = S.sel
+    ? document.querySelector(`.td[data-id="${S.sel}"]`)
+    : null;
+
+  if (!dot) {
+    flag.style.visibility = 'hidden';
+    pole.style.visibility = 'hidden';
+    return;
+  }
+
   const track = $('#trk').getBoundingClientRect();
-  const dr = dot.getBoundingClientRect();
-  const l = byId.get(S.sel);
-  const cx = dr.left + dr.width / 2 - track.left;
-  const pad = parseFloat(getComputedStyle($('#tl')).paddingLeft) - 4;
-  const obstacles = $$('.td').filter(e => e !== dot).map(e => e.getBoundingClientRect());
+  const dotRect = dot.getBoundingClientRect();
+  const language = byId.get(S.sel);
+
+  const centerX =
+    dotRect.left + dotRect.width / 2 - track.left;
+
+  const padding =
+    parseFloat(getComputedStyle($('#tl')).paddingLeft) - 4;
+
+  const obstacles = $$('.td')
+    .filter(element => element !== dot)
+    .map(element => element.getBoundingClientRect());
+
   obstacles.push($('#ph').getBoundingClientRect());
-  const H = 14, bottom = track.bottom - 30, top = bottom - H, dotTop = track.bottom - dr.top;
-  pole.style.left = `${cx - 0.5}px`;
+
+  const H = 14;
+  const bottom = track.bottom - 30;
+  const top = bottom - H;
+  const dotTop = track.bottom - dotRect.top;
+
+  pole.style.left = `${centerX - 0.5}px`;
   pole.style.bottom = `${dotTop}px`;
   pole.style.height = `${Math.max(0, 44 - dotTop)}px`;
   pole.style.visibility = 'visible';
 
   let best = null;
-  for (const text of [`${esc(l.name)} <span class="mono">${l.year}</span>`, esc(l.name)]) { // full label first, name only if needed
+
+  const labels = [
+    `${esc(language.name)} <span class="mono">${language.year}</span>`,
+    esc(language.name)
+  ];
+
+  for (const text of labels) {
     flag.innerHTML = text;
-    const w = flag.offsetWidth;
+
+    const width = flag.offsetWidth;
+
     for (const side of ['r', 'l']) {
-      const x0 = side === 'r' ? cx + 5 : cx - 5 - w;
-      const absX = track.left + x0;
-      let bad = x0 < -pad || x0 + w > track.width + pad ? 9 : 0;
-      obstacles.forEach(r => { if (r.left < absX + w && r.right > absX && r.top < bottom && r.bottom > top) bad++; });
-      if (!best || bad < best.bad) best = { bad, text, x0, side };
-      if (bad === 0) break;
+      const x = side === 'r'
+        ? centerX + 5
+        : centerX - 5 - width;
+
+      const absoluteX = track.left + x;
+
+      let collisions =
+        x < -padding || x + width > track.width + padding
+          ? 9
+          : 0;
+
+      obstacles.forEach(rect => {
+        if (
+          rect.left < absoluteX + width &&
+          rect.right > absoluteX &&
+          rect.top < bottom &&
+          rect.bottom > top
+        ) {
+          collisions++;
+        }
+      });
+
+      if (!best || collisions < best.collisions) {
+        best = { collisions, text, x, side };
+      }
+
+      if (collisions === 0) break;
     }
-    if (best.bad === 0) break;
+
+    if (best.collisions === 0) break;
   }
+
   flag.innerHTML = best.text;
   flag.className = best.side === 'l' ? 'l' : '';
-  flag.style.left = `${best.x0}px`;
+  flag.style.left = `${best.x}px`;
   flag.style.visibility = 'visible';
 }
