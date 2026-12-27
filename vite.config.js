@@ -1,8 +1,35 @@
 import { defineConfig } from 'vite';
 
-// base './' keeps the built site working from any folder or sub-path (and from a static file host).
+// Keep development and preview servers local-only by default.
+// If you explicitly need a physical phone on your LAN, expose the server only
+// after installing a patched Vite version and understanding the security implications.
+
+const localHost = '127.0.0.1';
+
+const generateSourceMaps =
+  process.env.GENERATE_SOURCEMAPS === '1';
+
 export default defineConfig({
+  // Preserve support for static hosting from a subfolder.
   base: './',
-  server: { port: 5173 },
-  build: { target: 'es2020', sourcemap: true },
+
+  server: {
+    host: localHost,
+    port: 5173,
+    strictPort: true,
+  },
+
+  preview: {
+    host: localHost,
+    port: 4173,
+    strictPort: true,
+  },
+
+  build: {
+    target: 'es2020',
+
+    // Production source maps stay disabled by default.
+    // Enable temporarily when debugging a production build.
+    sourcemap: generateSourceMaps,
+  },
 });

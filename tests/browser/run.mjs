@@ -39,6 +39,9 @@ async function open(viewport, { touch = false, query = '?debug' } = {}) {
   page.on('console', m => { if (m.type() === 'error' && !NOISE.test(m.text())) page.errors.push('console: ' + m.text()); });
   await page.goto(base + '/' + query);
   await page.waitForSelector('#list .ri', { state: 'attached' });
+  // Wait for the lazy-loaded globe before testing markers and renderer metrics.
+  await page.evaluate(() => window.__atlas?.whenGlobeReady?.());
+  await page.waitForTimeout(250);
   await page.waitForTimeout(250);
   return { page, ctx };
 }
@@ -75,7 +78,7 @@ const markerAt = (page, name) => page.evaluate(n => { const e = [...document.que
   // search: name, creator, origin
   await page.fill('#q', 'amster'); check('search by origin city', (await rows(page)).join() === 'Python');
   await page.fill('#q', 'ritchie'); check('search by creator', (await rows(page)).join() === 'C');
-  await page.fill('#q', 'glasgow'); check('search by origin (Glasgow -> Haskell)', (await rows(page)).join() === 'Haskell');
+  await page.fill('#q', 'portland'); check('search by origin (Portland -> Haskell)', (await rows(page)).join() === 'Haskell');
   await page.fill('#q', 'zzz'); check('empty search shows an intentional empty state', (await text(page, '#list')).includes('No languages match'));
   await page.click('#clr'); check('Clear filters restores everything', (await rows(page)).length === 17 && (await page.inputValue('#q')) === '');
   await page.click('#par [data-p=Query]');

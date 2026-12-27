@@ -1,12 +1,9 @@
 /**
  * Earth surface.
  *
- * Default: a texture painted from real country geometry (Natural Earth via the `world-atlas`
- * npm package, public domain), tinted by latitude, with a coastal shelf glow, a 15° graticule
- * and country borders. It is bundled by Vite, so nothing is fetched at runtime.
- *
- * Optional: if public/assets/earth/earth-blue-marble.jpg exists (see README, `npm run fetch:earth`)
- * it replaces the painted surface automatically. If the file is absent the request fails quietly.
+ * Default: a texture painted from real country geometry (Natural Earth via `world-atlas`),
+ * tinted by latitude, with a coastal shelf glow, a 15-degree graticule and country borders.
+ * Optional: public/assets/earth/earth-blue-marble.jpg replaces the vector surface automatically.
  */
 import * as THREE from 'three';
 import { feature, mesh } from 'topojson-client';
@@ -17,124 +14,288 @@ export const PHOTO_PATH = 'assets/earth/earth-blue-marble.jpg';
 
 const W = 2048;
 const H = 1024;
-const OCEAN = [[0, '#0a1f5a'], [0.5, '#123a8c'], [1, '#0a1f5a']];
-// Vertical colour ramp (north to south): ice, tundra, forest, steppe, desert, tropics, and back.
+
+const OCEAN = [
+  [0, '#0a1f5a'],
+  [0.5, '#123a8c'],
+  [1, '#0a1f5a']
+];
+
 const LAND = [
-  [0, '#f2f6f8'], [0.11, '#e8eef2'], [0.125, '#7c8672'], [0.17, '#3f5a30'], [0.27, '#58703a'],
-  [0.32, '#9a8654'], [0.39, '#a08c58'], [0.43, '#45702f'], [0.5, '#2c5d2a'], [0.57, '#45702f'],
-  [0.62, '#9c8a56'], [0.69, '#8f8454'], [0.75, '#5a7238'], [0.83, '#667456'], [0.865, '#e6ecef'], [1, '#f4f7f8'],
+  [0, '#f2f6f8'],
+  [0.11, '#e8eef2'],
+  [0.125, '#7c8672'],
+  [0.17, '#3f5a30'],
+  [0.27, '#58703a'],
+  [0.32, '#9a8654'],
+  [0.39, '#a08c58'],
+  [0.43, '#45702f'],
+  [0.5, '#2c5d2a'],
+  [0.57, '#45702f'],
+  [0.62, '#9c8a56'],
+  [0.69, '#8f8454'],
+  [0.75, '#5a7238'],
+  [0.83, '#667456'],
+  [0.865, '#e6ecef'],
+  [1, '#f4f7f8']
 ];
 
 const px = lng => ((lng + 180) / 360) * W;
 const py = lat => ((90 - lat) / 180) * H;
 
-/** Yield every polygon (array of rings) inside any GeoJSON-like node. */
 function* polygons(node) {
   if (!node) return;
+
   switch (node.type) {
-    case 'Polygon': yield node.coordinates; break;
-    case 'MultiPolygon': for (const p of node.coordinates) yield p; break;
-    case 'GeometryCollection': for (const g of node.geometries) yield* polygons(g); break;
-    case 'Feature': yield* polygons(node.geometry); break;
-    case 'FeatureCollection': for (const f of node.features) yield* polygons(f); break;
+    case 'Polygon':
+      yield node.coordinates;
+      break;
+
+    case 'MultiPolygon':
+      for (const polygon of node.coordinates) {
+        yield polygon;
+      }
+      break;
+
+    case 'GeometryCollection':
+      for (const geometry of node.geometries) {
+        yield* polygons(geometry);
+      }
+      break;
+
+    case 'Feature':
+      yield* polygons(node.geometry);
+      break;
+
+    case 'FeatureCollection':
+      for (const item of node.features) {
+        yield* polygons(item);
+      }
+      break;
+
     default:
+      break;
   }
 }
 
-function ramp(g, stops) {
-  const gradient = g.createLinearGradient(0, 0, 0, H);
-  for (const [at, colour] of stops) gradient.addColorStop(at, colour);
+function ramp(context, stops) {
+  const gradient = context.createLinearGradient(0, 0, 0, H);
+
+  for (const [at, colour] of stops) {
+    gradient.addColorStop(at, colour);
+  }
+
   return gradient;
 }
 
-/** Paint the equirectangular Earth texture. Exported for tests. */
-export function drawVectorEarth(canvas = document.createElement('canvas')) {
+/** Paint the equirectangular Earth fallback. */
+export function drawVectorEarth(
+  canvas = document.createElement('canvas')
+) {
   canvas.width = W;
   canvas.height = H;
-  const g = canvas.getContext('2d');
-  const land = [...polygons(feature(worldTopology, worldTopology.objects.land))];
 
-  g.fillStyle = ramp(g, OCEAN);
-  g.fillRect(0, 0, W, H);
+  const context = canvas.getContext('2d');
 
-  const tracePolygons = () => {
-    g.beginPath();
+  if (!context) {
+    throw new Error(
+      'A 2D canvas context is required to draw the fallback Earth.'
+    );
+  }
+
+  const land = [
+    ...polygons(
+      feature(worldTopology, worldTopology.objects.land)
+    )
+  ];
+
+  context.fillStyle = ramp(context, OCEAN);
+  context.fillRect(0, 0, W, H);
+
+  const traceLand = () => {
+    context.beginPath();
+
     for (const polygon of land) {
-      for (const ring of polygon) ring.forEach(([lng, lat], i) => (i ? g.lineTo(px(lng), py(lat)) : g.moveTo(px(lng), py(lat))));
+      for (const ring of polygon) {
+        ring.forEach(([lng, lat], index) => {
+          if (index) {
+            context.lineTo(px(lng), py(lat));
+          } else {
+            context.moveTo(px(lng), py(lat));
+          }
+        });
+      }
     }
   };
 
-  g.save();
-  g.shadowColor = 'rgba(60,200,205,.85)';
-  g.shadowBlur = 22;
-  g.fillStyle = '#2a8fa0';
-  tracePolygons();
-  g.fill('evenodd');
-  g.restore();
+  context.save();
 
-  g.fillStyle = ramp(g, LAND);
-  tracePolygons();
-  g.fill('evenodd');
+  context.shadowColor = 'rgba(60,200,205,.85)';
+  context.shadowBlur = 22;
+  context.fillStyle = '#2a8fa0';
 
-  g.lineWidth = 1;
-  for (let a = -180; a <= 180; a += 15) {
-    g.strokeStyle = a % 30 ? 'rgba(233,227,213,.07)' : 'rgba(233,227,213,.2)';
-    g.beginPath(); g.moveTo(px(a), 0); g.lineTo(px(a), H); g.stroke();
-  }
-  for (let a = -75; a <= 75; a += 15) {
-    g.strokeStyle = a % 30 ? 'rgba(233,227,213,.07)' : 'rgba(233,227,213,.2)';
-    g.beginPath(); g.moveTo(0, py(a)); g.lineTo(W, py(a)); g.stroke();
+  traceLand();
+  context.fill('evenodd');
+
+  context.restore();
+
+  context.fillStyle = ramp(context, LAND);
+
+  traceLand();
+  context.fill('evenodd');
+
+  context.lineWidth = 1;
+
+  for (
+    let longitude = -180;
+    longitude <= 180;
+    longitude += 15
+  ) {
+    context.strokeStyle = longitude % 30
+      ? 'rgba(233,227,213,.07)'
+      : 'rgba(233,227,213,.2)';
+
+    context.beginPath();
+    context.moveTo(px(longitude), 0);
+    context.lineTo(px(longitude), H);
+    context.stroke();
   }
 
-  g.strokeStyle = 'rgba(24,34,30,.4)';
-  g.beginPath();
-  for (const line of mesh(worldTopology, worldTopology.objects.countries, (a, b) => a !== b).coordinates) {
-    line.forEach(([lng, lat], i) => (i ? g.lineTo(px(lng), py(lat)) : g.moveTo(px(lng), py(lat))));
+  for (
+    let latitude = -75;
+    latitude <= 75;
+    latitude += 15
+  ) {
+    context.strokeStyle = latitude % 30
+      ? 'rgba(233,227,213,.07)'
+      : 'rgba(233,227,213,.2)';
+
+    context.beginPath();
+    context.moveTo(0, py(latitude));
+    context.lineTo(W, py(latitude));
+    context.stroke();
   }
-  g.stroke();
+
+  context.strokeStyle = 'rgba(24,34,30,.4)';
+  context.beginPath();
+
+  const borders = mesh(
+    worldTopology,
+    worldTopology.objects.countries,
+    (a, b) => a !== b
+  );
+
+  for (const line of borders.coordinates) {
+    line.forEach(([lng, lat], index) => {
+      if (index) {
+        context.lineTo(px(lng), py(lat));
+      } else {
+        context.moveTo(px(lng), py(lat));
+      }
+    });
+  }
+
+  context.stroke();
+
   return canvas;
 }
 
 /**
- * Build the Earth material. `onSurface('vector' | 'photo')` reports which surface is in use
- * (the app logs it to the console; it is never shown to visitors).
+ * Create and own the Earth material and its textures.
+ *
+ * The vector texture is disposed immediately after a photo texture successfully
+ * replaces it. This avoids keeping two 2048x1024 GPU textures alive for the
+ * life of the globe.
  */
-export function createEarth({ renderer, onSurface }) {
-  const textures = [];
-  const anisotropy = renderer.capabilities.getMaxAnisotropy();
+export function createEarth({
+  renderer,
+  onSurface,
+  onError
+} = {}) {
+  if (!renderer?.capabilities) {
+    throw new TypeError(
+      'createEarth requires a Three.js renderer.'
+    );
+  }
+
+  const textures = new Set();
+  let disposed = false;
+
+  const maxAnisotropy =
+    renderer.capabilities.getMaxAnisotropy?.() ?? 1;
+
+  const anisotropy = Math.max(
+    1,
+    Math.min(8, maxAnisotropy)
+  );
+
   const adopt = texture => {
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = anisotropy;
-    textures.push(texture);
+    textures.add(texture);
+
     return texture;
   };
 
+  const vectorTexture = adopt(
+    new THREE.CanvasTexture(drawVectorEarth())
+  );
+
   const material = new THREE.MeshStandardMaterial({
-    map: adopt(new THREE.CanvasTexture(drawVectorEarth())),
+    map: vectorTexture,
     roughness: 0.78,
-    metalness: 0.04,
+    metalness: 0.04
   });
+
   onSurface?.('vector');
 
-  let disposed = false;
-  new THREE.TextureLoader().load(
+  const loader = new THREE.TextureLoader();
+
+  loader.load(
     assetUrl(PHOTO_PATH),
+
     photo => {
-      if (disposed) { photo.dispose(); return; }
-      material.map = adopt(photo);
+      if (disposed) {
+        photo.dispose();
+        return;
+      }
+
+      const photoTexture = adopt(photo);
+
+      material.map = photoTexture;
       material.needsUpdate = true;
+
+      // The material no longer references the vector fallback.
+      // Release its GPU allocation now.
+      textures.delete(vectorTexture);
+      vectorTexture.dispose();
+
       onSurface?.('photo');
     },
+
     undefined,
-    () => {},
+
+    error => {
+      // Keep the vector surface. The photo is optional.
+      // Its failure must not break the globe.
+      onError?.(error, PHOTO_PATH);
+    }
   );
 
   return {
     material,
+
     dispose() {
+      if (disposed) return;
+
       disposed = true;
-      textures.forEach(t => t.dispose());
+
+      for (const texture of textures) {
+        texture.dispose();
+      }
+
+      textures.clear();
       material.dispose();
-    },
+    }
   };
 }

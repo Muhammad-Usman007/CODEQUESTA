@@ -3,32 +3,209 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
   <title>CodeQuesta Atlas</title>
-  <meta name="description" content="An interactive 3D atlas of programming-language history: explore where languages began, follow their lineage, scrub a timeline and compare up to three.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23202724'/%3E%3Ccircle cx='11' cy='12' r='3' fill='%23A9503D'/%3E%3C/svg%3E">
+
+  <meta
+    name="description"
+    content="An interactive 3D atlas of programming-language history: explore where languages began, follow their lineage, scrub a timeline and compare up to three."
+  >
+
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23202724'/%3E%3Ccircle cx='11' cy='12' r='3' fill='%23A9503D'/%3E%3C/svg%3E"
+  >
+
   <link rel="stylesheet" href="/src/styles/main.css">
 </head>
+
 <body data-v="atlas">
 
 <div class="app">
- <header class="mast"><h1>CodeQuesta <i>Atlas</i></h1><p class="cap" id="cap"></p></header>
- <aside id="idx" aria-label="Language index">
-  <div class="find"><input id="q" type="search" placeholder="Find a language, creator or city" aria-label="Search by language, creator or origin" autocomplete="off"><div id="par" role="group" aria-label="Paradigm"></div><div class="frow"><button id="arc" aria-pressed="true">Lineage lines: shown</button><span id="vc" class="mono"></span></div></div>
-  <div id="list"></div>
-  <div class="tray"><div class="trh"><span>Comparison <span class="mono"><span id="cc">0</span> of 3</span></span><button id="cbtn">Open</button></div><ul id="slots"></ul></div>
- </aside>
- <section id="stage" aria-label="Interactive globe"><button
-  id="autorotate"
-  type="button"
-  aria-pressed="false"
-  aria-label="Turn automatic globe rotation on"
->
-  Auto-rotate: Off
-</button><div id="lbl"></div><div id="pop" hidden role="dialog" aria-label="Languages at this location"></div><p id="coord"><i>Centre of view</i><b id="cv"></b></p><aside id="plate"></aside><div id="legend"><i>Select a marker to follow its lineage.</i><div class="lg"><svg width="34" height="6"><line x1="0" y1="3" x2="34" y2="3" stroke="#E9E3D5" stroke-width="2"/></svg>from its ancestors</div><div class="lg"><svg width="34" height="6"><line x1="0" y1="3" x2="34" y2="3" stroke="#D1AE78" stroke-width="2" stroke-dasharray="5 4"/></svg>to languages it influenced</div></div><aside id="insp" aria-label="Language record"><div class="ib" id="ib"></div></aside></section>
- <footer id="tl"><div class="tlh"><div><span class="lb"><span class="vw">Viewing </span>through</span><b id="yl"></b><i id="era"></i></div><div id="sl"></div><span class="mono" id="tv"></span></div><div id="trk" role="slider" tabindex="0" aria-label="Show languages created up to this year"><div id="axis"></div><div id="fill"></div><div id="tks"></div><div id="dots"></div><div id="ph"></div><div id="pole"></div><div id="flag"></div></div></footer>
- <nav id="tabs" aria-label="Views"><button data-v="atlas" aria-current="true">Globe</button><button data-v="index">Index</button><button data-v="record">Record</button><button data-v="cmp">Compare <span class="mono" id="cc2">0</span>/3</button></nav>
+
+  <header class="mast">
+    <h1>CodeQuesta <i>Atlas</i></h1>
+    <p class="cap" id="cap"></p>
+  </header>
+
+  <aside id="idx" aria-label="Language index">
+
+    <div class="find">
+      <input
+        id="q"
+        type="search"
+        placeholder="Find a language, creator or city"
+        aria-label="Search by language, creator or origin"
+        autocomplete="off"
+      >
+
+      <div id="par" role="group" aria-label="Paradigm"></div>
+
+      <div class="frow">
+        <button id="arc" aria-pressed="true">Lineage lines: shown</button>
+        <span id="vc" class="mono"></span>
+      </div>
+    </div>
+
+    <div id="list"></div>
+
+    <div class="tray">
+      <div class="trh">
+        <span>
+          Comparison
+          <span class="mono">
+            <span id="cc">0</span> of 3
+          </span>
+        </span>
+        <button id="cbtn">Open</button>
+      </div>
+
+      <ul id="slots"></ul>
+    </div>
+  </aside>
+
+  <section id="stage" aria-label="Interactive globe">
+
+    <button
+      id="autorotate"
+      type="button"
+      aria-pressed="false"
+      aria-label="Turn automatic globe rotation off"
+      disabled
+    >
+      Auto-rotate: Off
+    </button>
+
+    <div id="lbl"></div>
+
+    <div
+      id="pop"
+      hidden
+      role="dialog"
+      aria-label="Languages at this location"
+    ></div>
+
+    <p id="coord">
+      <i>Centre of view</i>
+      <b id="cv"></b>
+    </p>
+
+    <aside id="plate"></aside>
+
+    <div id="legend">
+      <i>Select a marker to follow its lineage.</i>
+
+      <div class="lg">
+        <svg width="34" height="6">
+          <line
+            x1="0"
+            y1="3"
+            x2="34"
+            y2="3"
+            stroke="#E9E3D5"
+            stroke-width="2"
+          />
+        </svg>
+        from its ancestors
+      </div>
+
+      <div class="lg">
+        <svg width="34" height="6">
+          <line
+            x1="0"
+            y1="3"
+            x2="34"
+            y2="3"
+            stroke="#D1AE78"
+            stroke-width="2"
+            stroke-dasharray="5 4"
+          />
+        </svg>
+        to languages it influenced
+      </div>
+    </div>
+
+    <aside id="insp" aria-label="Language record">
+      <div class="ib" id="ib"></div>
+    </aside>
+
+  </section>
+
+  <footer id="tl">
+
+    <div class="tlh">
+      <div>
+        <span class="lb">
+          <span class="vw">Viewing </span>
+          through
+        </span>
+
+        <b id="yl"></b>
+        <i id="era"></i>
+      </div>
+
+      <div id="sl"></div>
+      <span class="mono" id="tv"></span>
+    </div>
+
+    <div
+      id="trk"
+      role="slider"
+      tabindex="0"
+      aria-label="Show languages created up to this year"
+    >
+      <div id="axis"></div>
+      <div id="fill"></div>
+      <div id="tks"></div>
+      <div id="dots"></div>
+      <div id="ph"></div>
+      <div id="pole"></div>
+      <div id="flag"></div>
+    </div>
+
+  </footer>
+
+  <nav id="tabs" aria-label="Views">
+    <button data-v="atlas" aria-current="true">Globe</button>
+    <button data-v="index">Index</button>
+    <button data-v="record">Record</button>
+
+    <button data-v="cmp">
+      Compare
+      <span class="mono" id="cc2">0</span>/3
+    </button>
+  </nav>
+
 </div>
-<section id="cmp" role="dialog" aria-modal="true" aria-labelledby="cmpt"><div class="cw"><div class="cwh"><h2 id="cmpt">Comparison<span class="mono" id="cs"></span></h2><button class="x" id="cx" aria-label="Close comparison">&times;</button></div><div id="cb2"></div></div></section>
+
+<section
+  id="cmp"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="cmpt"
+>
+  <div class="cw">
+
+    <div class="cwh">
+      <h2 id="cmpt">
+        Comparison
+        <span class="mono" id="cs"></span>
+      </h2>
+
+      <button
+        class="x"
+        id="cx"
+        aria-label="Close comparison"
+      >
+        &times;
+      </button>
+    </div>
+
+    <div id="cb2"></div>
+  </div>
+</section>
+
 <script type="module" src="/src/main.js"></script>
+
 </body>
 </html>
