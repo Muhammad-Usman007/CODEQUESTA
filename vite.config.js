@@ -11,7 +11,14 @@ const generateSourceMaps =
 
 export default defineConfig({
   // Preserve support for static hosting from a subfolder.
-  base: './',
+  base: process.env.GITHUB_ACTIONS === 'true'
+  ? (
+      process.env.GITHUB_REPOSITORY?.split('/')[1] ===
+      `${process.env.GITHUB_REPOSITORY?.split('/')[0]}.github.io`
+        ? '/'
+        : `/${process.env.GITHUB_REPOSITORY?.split('/')[1]}/`
+    )
+  : './',
 
   server: {
     host: localHost,
