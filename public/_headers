@@ -1,0 +1,5 @@
+/workers/js-worker.js
+  Content-Security-Policy: default-src 'none'; script-src 'unsafe-eval'; connect-src 'none'; worker-src 'none'
+
+/workers/python-worker.js
+  Content-Security-Policy: default-src 'none'; script-src https://cdn.jsdelivr.net/pyodide/v0.27.5/full/ 'wasm-unsafe-eval'; connect-src https://cdn.jsdelivr.net/pyodide/v0.27.5/full/; worker-src 'none'
