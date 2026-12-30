@@ -1,12 +1,12 @@
 # Deployment Guide
 
-CodeQuesta Atlas uses GitHub for source-code management and Cloudflare Pages for website hosting.
+CodeQuesta Atlas is a static web application built with Vite.
 
-The application is built with Vite. Its production files are generated in the `dist` directory and served as a static website.
+GitHub is used for source-code management, and Cloudflare Pages is the planned hosting platform.
 
-## 1. Hosting Architecture
+## Hosting Configuration
 
-The deployment process follows this structure:
+The intended deployment architecture is:
 
 ```text
 GitHub Repository
@@ -25,146 +25,110 @@ Generate dist/
        |
        v
 Publish Website
-       |
-       v
-Public Cloudflare Pages URL
 ```
 
-GitHub stores the source code, while Cloudflare Pages builds and hosts the published application.
+The production build generates static website files in the `dist` directory.
 
-## 2. Cloudflare Pages Configuration
+## Cloudflare Pages Settings
 
-The project uses the following build settings:
+Use the following configuration when creating the Cloudflare Pages project:
 
-| Setting | Configuration |
+| Setting | Value |
 |---|---|
 | Framework preset | Vite |
 | Production branch | `main` |
-| Root directory | Repository root |
+| Root directory | `/` |
 | Build command | `npm run build` |
 | Build output directory | `dist` |
 
-Cloudflare Pages installs the project's dependencies using its connected Git build environment and runs the configured build command.
-
-The `dist` directory contains the production-ready files that Cloudflare Pages publishes.
-
-## 3. GitHub Integration
-
-Cloudflare Pages is connected to the public GitHub repository:
+Connect the project to the GitHub repository:
 
 https://github.com/Muhammad-Usman007/CODEQUESTA
 
-The production branch is `main`.
+Keep `package.json` and `package-lock.json` in the repository so the build environment can install the project's dependencies.
 
-With Git integration enabled, pushing changes to the production branch triggers a new production build and deployment.
+Once Git integration is configured, pushes to `main` should trigger production deployments.
 
-Other configured branches can be used for preview deployments.
+## Local Production Verification
 
-## 4. Local Production Build
+Before publishing changes, run the following commands from the project directory.
 
-Before publishing changes, test the production build locally.
-
-Install the dependencies:
+Install dependencies:
 
 ```bash
 npm ci
 ```
 
-Run the automated tests:
+Run automated tests:
 
 ```bash
 npm test
 ```
 
-Create the production build:
+Build the production application:
 
 ```bash
 npm run build
 ```
 
-The generated website files are placed in:
+The generated production files are placed in:
 
 ```text
 dist/
 ```
 
-To preview the production build locally:
+Preview the production build locally:
 
 ```bash
-npm exec vite -- preview
+npm run preview
 ```
 
-Vite prints the local preview address in the terminal.
+Open the local address displayed in the terminal to inspect the production version.
 
-## 5. Deployment Verification
+## Deployment Verification
 
-After a Cloudflare Pages deployment completes, verify the public website.
+After the first successful Cloudflare Pages deployment, check the public website.
 
-The following areas should be checked:
+Verify that:
 
-- The main application loads without errors.
-- The 3D globe renders correctly.
-- Globe rotation and zoom work.
+- The application loads without errors.
+- The 3D globe renders and responds to interaction.
 - Geographic markers appear and remain selectable.
-- Marker clustering and language selection work.
+- Marker clustering works.
 - Search and paradigm filters work.
 - The historical timeline updates the displayed languages.
 - Language records and historical sources appear correctly.
 - Language comparison works with up to three records.
-- JavaScript and Python playgrounds execute their supported examples.
-- Responsive layouts work on desktop, tablet, and mobile.
+- JavaScript and Python playgrounds execute supported examples.
+- Desktop, tablet, and mobile layouts work.
 - Keyboard navigation and accessibility features remain functional.
 
-The deployment should also be checked through the browser console and Cloudflare deployment logs.
+Also inspect the browser console and Cloudflare deployment logs for errors.
 
-## 6. Important Deployment Notes
+## Troubleshooting
 
-### Cloudflare Pages versus Cloudflare Workers
+If a deployment fails:
 
-CodeQuesta Atlas is a static Vite website and is hosted through Cloudflare Pages.
-
-The Pages build configuration uses `npm run build` and publishes `dist`.
-
-The command:
-
-```bash
-npx wrangler deploy
-```
-
-is used for deploying Cloudflare Workers, not for the normal Git-integrated Pages deployment configured for this project.
-
-### Build failures
-
-When a deployment fails:
-
-1. Open the deployment in the Cloudflare dashboard.
+1. Open the failed deployment in the Cloudflare dashboard.
 2. Inspect the build logs.
-3. Identify whether the error occurred during dependency installation, testing, or production compilation.
+3. Identify the failure during dependency installation or production compilation.
 4. Fix the issue in the source repository.
-5. Push the corrected changes and verify the next deployment.
+5. Push the correction and inspect the next deployment.
 
-### Source-code changes
+## Project Information
 
-The production website should be updated through the connected GitHub repository.
-
-Changes pushed to `main` trigger the configured production deployment.
-
-## 7. Published Website
-
-**Hosting platform:** Cloudflare Pages
+**Hosting platform:** Cloudflare Pages (planned)
 
 **Source repository:**
 
 https://github.com/Muhammad-Usman007/CODEQUESTA
 
-**Live website:**
+**Live website:** Not yet published or verified.
 
-[Add the verified Cloudflare Pages URL]
-
-The live URL should be recorded after the successful Pages deployment has been tested.
+Add the public Cloudflare Pages URL here after the first successful deployment has been tested.
 
 ---
 
 **CodeQuesta Atlas**
 
-*Built with Vite, hosted with Cloudflare Pages, and maintained on GitHub.*
+*Built with Vite and maintained on GitHub.*

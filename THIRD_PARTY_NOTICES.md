@@ -1,33 +1,33 @@
 # Third-Party Notices
 
-CodeQuesta Atlas uses several open-source libraries, typefaces, and external resources.
+CodeQuesta Atlas uses open-source libraries, typefaces, geographic data, and external runtime resources.
 
-This file identifies the main third-party components used by the project and their respective licenses.
-
-The versions listed below reflect the dependencies declared in `package.json` or the exact external runtime version used by the application.
+This document identifies the principal third-party components and their licenses. It is a summary, not an exhaustive list of every transitive dependency or a replacement for the original license notices.
 
 ## 1. JavaScript Dependencies
 
-| Package | Version | Purpose | License |
+| Package | Declared version | Purpose | License |
 |---|---|---|---|
-| [Three.js](https://github.com/mrdoob/three.js) | 0.170.0 | 3D globe rendering | MIT |
-| [topojson-client](https://github.com/topojson/topojson-client) | ^3.1.0 | Converting and processing map geometry | ISC |
-| [world-atlas](https://github.com/topojson/world-atlas) | ^2.0.2 | Geographic country and land data | ISC |
-| [Vite](https://github.com/vitejs/vite) | 8.4.6 | Development server and production build | MIT |
+| [Three.js](https://github.com/mrdoob/three.js) | `0.170.0` | 3D globe rendering | MIT |
+| [topojson-client](https://github.com/topojson/topojson-client) | `^3.1.0` | Processing geographic geometry | ISC |
+| [world-atlas](https://github.com/topojson/world-atlas) | `^2.0.2` | Geographic country and land data | ISC |
+| [Vite](https://github.com/vitejs/vite) | `8.4.6` | Development server and production build | MIT |
 
 Vite is a development dependency. The other listed packages are application dependencies.
 
-The package lockfile records the resolved dependency versions.
+The versions shown are the declarations in `package.json`. The lockfile records the resolved dependency versions.
+
+The package distributions contain their own license and copyright information.
 
 ## 2. Fonts and Typography
 
 The project uses the following typefaces through Fontsource:
 
-| Typeface | Package | License |
-|---|---|---|
-| IBM Plex Sans | `@fontsource/ibm-plex-sans` | SIL Open Font License 1.1 |
-| IBM Plex Mono | `@fontsource/ibm-plex-mono` | SIL Open Font License 1.1 |
-| Newsreader | `@fontsource/newsreader` | SIL Open Font License 1.1 |
+| Typeface | Package | Declared version | License |
+|---|---|---|---|
+| IBM Plex Sans | `@fontsource/ibm-plex-sans` | `^5.0.0` | SIL Open Font License 1.1 |
+| IBM Plex Mono | `@fontsource/ibm-plex-mono` | `^5.0.0` | SIL Open Font License 1.1 |
+| Newsreader | `@fontsource/newsreader` | `^5.0.0` | SIL Open Font License 1.1 |
 
 Original typeface projects:
 
@@ -36,7 +36,7 @@ Original typeface projects:
 
 The fonts are bundled into the website through the installed Fontsource packages.
 
-When redistributing the font files separately, retain the applicable copyright and SIL Open Font License notices.
+When redistributing font files, retain their applicable copyright and SIL Open Font License notices.
 
 ## 3. Python Runtime
 
@@ -46,21 +46,26 @@ The Python playground uses **Pyodide 0.27.5**.
 |---|---|---|
 | [Pyodide](https://github.com/pyodide/pyodide/tree/0.27.5) | Running Python in the browser through WebAssembly | MPL-2.0 |
 
-Pyodide is loaded from jsDelivr when the visitor first uses the Python playground:
+Pyodide is loaded from jsDelivr:
 
 `https://cdn.jsdelivr.net/pyodide/v0.27.5/full/`
 
+It is an external runtime resource rather than a direct npm dependency.
+
 An internet connection is required for the initial runtime download.
 
-The Pyodide distribution includes additional components that may carry their own notices and licenses. Refer to the license files included with the exact distribution when redistributing those components.
+The Pyodide distribution and its included packages may contain additional license and attribution notices. Those notices remain applicable to their respective components.
 
 ## 4. Geographic Data
 
 The globe's default surface is generated from country and land geometry supplied by `world-atlas`.
 
-The data originates from **Natural Earth**, which provides public-domain geographic datasets.
+Two separate licenses apply:
 
-The project uses this geometry to draw its own Earth surface, including:
+- The `world-atlas` npm package is distributed under the ISC license.
+- Its underlying Natural Earth geographic data is public domain.
+
+The project uses this geometry to draw:
 
 - Country shapes.
 - Land areas.
@@ -69,67 +74,52 @@ The project uses this geometry to draw its own Earth surface, including:
 
 Sources:
 
-- [Natural Earth](https://www.naturalearthdata.com/)
+- [Natural Earth Terms of Use](https://www.naturalearthdata.com/about/terms-of-use/)
 - [World Atlas](https://github.com/topojson/world-atlas)
 
-The `world-atlas` package itself is distributed under the ISC license. Its underlying Natural Earth geographic data is public domain.
+Natural Earth data may be used under its published public-domain terms.
 
 ## 5. Optional NASA Blue Marble Texture
 
-The project can optionally use a photographic Earth texture instead of the generated vector surface.
+The project can optionally use a photographic Earth texture instead of its generated vector surface.
 
-The optional download script is:
+The optional download command is:
 
-`npm run fetch:earth`
+```bash
+npm run fetch:earth
+```
 
-It retrieves the image from the three-globe example asset distribution:
+The download script retrieves the image from the three-globe example asset distribution:
 
 `https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg`
 
-The image is identified by the project download script as NASA Blue Marble imagery.
+The project's download script identifies this image as NASA Blue Marble imagery and includes credit to NASA Earth Observatory.
 
-Credit: **NASA Earth Observatory.**
-
-NASA imagery is generally public domain, but the source and usage conditions of the exact image should be checked before redistributing it.
+Because the configured URL serves a package-distributed copy rather than a direct NASA download, verify the exact image provenance and applicable usage conditions before redistributing the downloaded file.
 
 The application works without this optional image and uses its generated geographic surface by default.
 
-## 6. Dependency License Information
+## 6. Project License
 
-The dependency packages contain their own license and attribution information.
+The original CodeQuesta Atlas project code is licensed under the **MIT License**.
 
-Installing dependencies with:
+See the `LICENSE` file in the repository root for the complete license text and copyright notice.
 
-```bash
-npm ci
-```
+The project license does not replace or override the separate licenses governing third-party libraries, fonts, geographic data, runtime components, or external assets.
 
-restores the packages from `package-lock.json`, including their package metadata and license files.
+## 7. Maintaining These Notices
 
-When updating dependencies, review their license information and update this document when the project's third-party components change.
+When adding or updating third-party components:
 
-## 7. Project-Owned Material
+- Check the component's official license and copyright notices.
+- Review any additional notices required by bundled assets or runtime packages.
+- Update this document when the project's principal third-party components change.
+- Preserve applicable upstream notices when redistributing third-party files.
 
-The following project-specific material was created or assembled for CodeQuesta Atlas:
-
-- Application interface and layouts.
-- Globe interaction and marker system.
-- Language archive and its data structure.
-- Timeline and comparison interface.
-- Playground integration and interface.
-- Project-specific styles and visual design.
-- Project documentation and screenshots.
-
-Historical facts and geographic datasets retain their respective source attribution and licensing conditions.
-
-## 8. Project License
-
-This document identifies third-party licenses. It does not grant a license to reuse the original CodeQuesta Atlas application code.
-
-The repository does not currently declare a separate open-source license for the project's own code. A public GitHub repository should not be assumed to mean that its original contents are public domain.
+This document summarizes the principal components used by the project. The original package and asset licenses remain authoritative.
 
 ---
 
 **CodeQuesta Atlas**
 
-Third-party components remain the property of their respective authors and are used under their applicable licenses.
+Third-party components remain subject to the licenses and terms of their respective authors and publishers.

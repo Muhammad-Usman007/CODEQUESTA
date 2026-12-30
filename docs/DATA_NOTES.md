@@ -2,9 +2,9 @@
 
 CodeQuesta Atlas contains a curated archive of 17 programming languages, covering the period from 1957 to 2016.
 
-This document explains how the historical data is organized, how the timeline dates were selected, how geographic locations should be understood, and how influence relationships are represented.
+This document explains how the historical data is organized, how timeline dates were selected, how geographic locations should be understood, and how influence relationships are represented.
 
-The goal is to make the historical information useful without presenting uncertain details as established facts.
+The goal is to make historical information useful without presenting uncertain details as established facts.
 
 ## 1. Dataset Structure
 
@@ -28,11 +28,11 @@ Each language record contains the following information:
 | `locationNote` | Explains what the location represents and its limitations. |
 | `paradigm` | Broad programming paradigm or classification. |
 | `influencedBy` | Links to documented influences represented in the archive. |
-| `influenceNote` | Additional context about ancestry or influences. |
+| `influenceNote` | Additional context about ancestry and influences. |
 | `description` | Short historical and technical introduction. |
 | `runtime` | Determines whether an example can be executed in the playground. |
 | `code` | Example code associated with the language. |
-| `sources` | References supporting the historical information. |
+| `sources` | References supporting historical information. |
 
 ## 2. Timeline and Historical Milestones
 
@@ -55,11 +55,11 @@ Some examples:
 
 Rust therefore has an additional `releaseYear` value of 2015.
 
-This distinction matters because comparing every timeline year as though it represented the same type of release would be misleading.
+Comparing every timeline year as though it represented the same type of release would be misleading.
 
 ## 3. Historical Data Corrections
 
-The dataset went through a source-backed historical review to correct several questionable locations, creator details, and influence relationships.
+The dataset has undergone a source-backed historical review to correct questionable locations, creator details, timeline anchors, and influence relationships.
 
 | Language | Research correction |
 |---|---|
@@ -70,13 +70,21 @@ The dataset went through a source-backed historical review to correct several qu
 | Lua | Added all three credited creators: Roberto Ierusalimschy, Waldemar Celes, and Luiz Henrique de Figueiredo. |
 | Ruby | Removed Python as a parent while retaining the documented Lisp inspiration. |
 | Go | Removed Python as a parent and retained C as a representative of the broader C family. |
-| Kotlin | Replaced the Haskell relationship with JavaScript while retaining Java. |
+| Kotlin | Removed Haskell as a parent and retained Java and JavaScript as dataset relationships. The JavaScript design-influence relationship needs stronger source verification. |
 | TypeScript | Removed Java as a direct parent and retained JavaScript. |
-| Swift | Removed C++ and added Rust while retaining Haskell, Python, and Ruby. |
+| Swift | Removed C++ as a direct parent and added Rust while retaining Haskell, Python, and Ruby. |
 | Rust | Changed the timeline anchor to its approximate 2010 conception and recorded the 2015 stable release separately. |
 | Zig | Removed Rust as a parent and marked the geographic location as provisional. |
 
-These changes are intended to make the archive more historically defensible, not to claim that every question about programming-language history has been settled.
+These corrections are intended to make the archive more historically defensible, not to claim that every question about programming-language history has been settled.
+
+### Kotlin relationship review
+
+The current dataset includes Java and JavaScript as Kotlin influences.
+
+However, the Kotlin language specification identifies Java, Scala, C#, and Groovy as inspirations. The JavaScript relationship should not be treated as firmly established without a more direct supporting source.
+
+This relationship remains a research item rather than a settled historical conclusion.
 
 ## 4. Understanding Language Influence
 
@@ -137,11 +145,11 @@ Each source contains:
 - A URL.
 - A note explaining which historical information it supports.
 
-The language inspector displays these references under **Historical sources**.
+The source metadata is intended to make historical claims traceable and easier to review.
 
 The research prioritizes original histories, creator statements, official language documentation, institutional archives, and other relevant primary sources.
 
-The presence of a source does not automatically mean that every detail in a language record has been independently established by that source. Its accompanying note identifies the intended support.
+The presence of a source does not automatically mean every detail in a language record has been independently established by that source. Its accompanying note identifies the intended support.
 
 ## 7. Current Scope and Limitations
 
@@ -154,6 +162,8 @@ Paradigm classifications are broad categories and cannot always capture the full
 Geographic markers are intended to provide useful historical context rather than precise historical coordinates for every development team.
 
 The influence graph represents only relationships included in the current dataset.
+
+The current research review is not an exhaustive verification of every creator, paradigm, description, code sample, or geographic association.
 
 These limitations are intentional and help keep the project transparent about what its information can and cannot establish.
 
