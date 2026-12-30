@@ -1,43 +1,279 @@
-# Verification report
+# Verification & Testing
 
-Be clear about what has and has not been checked. The environment that built this project had **no internet access and no GPU**:
-`npm install` could not run, so three.js, Vite and the fonts were never installed there.
+This document records the automated and manual testing performed on CodeQuesta Atlas.
 
-## Machine-tested (Node, run for real)
-`npm test` — 17 tests, all passing:
-- Dataset: 17 unique records, full schema, valid coordinates, years 1957 to 2016 (1957 and 1958 present), every lineage reference exists, no parent younger than its child, only JavaScript and Python are executable, C++ coordinates agree with its origin.
-- Geometry: flying to each language places it exactly at the centre of the view; the "centre of view" caption round-trips; cluster merging is order-independent and never leaves two badges overlapping.
-- Integrity: every JS import resolves or is a declared dependency; every CSS `@import` resolves; `index.html` points at real files; worker URLs exist; every `#id` the code selects exists; every dependency is used.
-Also: `node --check` on every module and script.
+The project was tested across its core functionality, responsive layouts, keyboard accessibility, screen-reader support, code playground, and production build.
 
-## Browser-tested with a three.js test double (real Chromium, 71 checks, 0 failures, two consecutive runs)
-`npm run test:browser` serves the project and replaces `three` with `tests/browser/three-double.js`, which contains real vector/quaternion/matrix/projection maths but draws nothing.
-This verifies the application logic, DOM, CSS and workers in a real browser:
-boot without errors; index (17 languages, 5 eras); search by name, creator and origin; empty state and Clear filters; paradigm filter; clusters (merge, list members, select a member);
-camera flight puts Python at the centre of the space left free by the record (within 3 px); globe size 80% of stage height on desktop and fits beside the record with no clipping;
-timeline keys, Home/End, mouse drag starting on a marker, selection cleared when its year is hidden; dock height 86 px (80 px on phones); selected-language flag with zero collisions for all 17 languages;
-comparison (3 maximum, button disabled when full, differing rows marked, Escape closes); JavaScript runs in a worker and prints real output; an infinite loop is stopped by the timeout and reported as such;
-a thrown error is shown as an error; `fetch` is unavailable to sample code; Reset; Copy; Python reports a truthful failure when offline; static languages are read-only; lineage toggle;
-`dispose()` stops the loop and removes the canvas and markers; WebGL-unavailable fallback keeps the app usable;
-phones (390x844, 360x800): no overflow, fixed bottom navigation, dock directly above it, sheets sit above the dock and scroll independently, index shows 3+ readable rows, record close button reachable at the end of its scroll,
-globe re-centres above an open sheet without being covered, comparison full-screen, touch drag on the timeline (Chromium touch events).
+## 1. Automated Testing
 
-## Visually compared with the approved design
-The project and the approved V2.2 artifact were rendered in the same browser at 1440x900, 1024x768, 390x844 and 360x800, in several states, and 636 element probes
-(position, size and 23 computed style properties) were compared: **0 differences** apart from a caption that depends on WebGL being present.
-This confirms the CSS split into five files preserved the cascade. It was done with fallback system fonts (the fonts could not be installed).
+The project uses Node.js's built-in test runner.
 
-## NOT tested (needs your machine)
-- `npm install` and `npm run build` / `npm run preview` — not run. The project has no `package-lock.json` for the same reason; `npm install` creates one.
-- The real three.js globe: WebGL rendering, lighting, atmosphere shaders, the Earth texture, marker/arc appearance, camera feel. The globe code was ported from the approved artifact
-  (which ran on three r128) to three 0.170: colour spaces and light intensities were adapted by reading the changes, not by running them.
-- The Earth surface from `world-atlas`/`topojson-client` (the browser tests used a stub), and the optional photographic texture download.
-- Self-hosted fonts through `@fontsource` (package and file names written from knowledge, not installed).
-- Python execution: the Pyodide download and a successful Python run. Only the failure path was exercised (offline).
-- Physical touch devices (touch was emulated), and browsers other than Chromium.
-- `npm run fetch:earth` success path (only its offline failure path ran), and `npm run screenshots` against the real globe (its mechanics ran against the test server).
+Run the tests with:
 
-## Most likely first-run problems, and where to look
-1. A typo or API difference in the globe on real three.js: the console shows `[CodeQuesta Atlas] The globe failed to initialise.` with a stack trace; the rest of the app keeps working. Files: `src/globe/*.js`.
-2. A font package or file name mismatch: Vite reports an unresolved `@import` in `src/styles/main.css`.
-3. Colours or light levels differing from the approved look: adjust `createLights` in `src/globe/atmosphere.js` and the ramps in `src/globe/earth.js`.
+```bash
+npm test
+```
+
+Latest recorded results:
+
+| Result | Count |
+|---|---:|
+| Total tests | 17 |
+| Passed | 17 |
+| Failed | 0 |
+| Skipped | 0 |
+
+The automated tests cover:
+
+- Language dataset structure and unique identifiers.
+- Historical timeline boundaries and dates.
+- Language lineage references and chronology.
+- Supported playground runtimes.
+- Geographic coordinate calculations.
+- Globe flight and view-centre calculations.
+- Marker clustering behavior.
+- JavaScript imports and CSS imports.
+- HTML references and required DOM elements.
+- Playground worker files.
+- Package dependencies and application structure.
+
+## 2. Production Build
+
+The production build uses Vite.
+
+Run:
+
+```bash
+npm run build
+```
+
+The latest recorded successful build used Vite 8.4.6.
+
+Selected build output:
+
+| Asset | Size | Gzip size |
+|---|---:|---:|
+| HTML entry | 5.59 kB | 1.94 kB |
+| Main CSS | 24.27 kB | 5.98 kB |
+| Main JavaScript | 47.94 kB | 17.81 kB |
+| Globe JavaScript | 604.66 kB | 166.50 kB |
+
+The globe is loaded as a separate JavaScript chunk to reduce the amount of JavaScript required for the initial application interface.
+
+### Build warning
+
+The globe chunk exceeds Vite's default 500 kB warning threshold after minification.
+
+The build still completes successfully, but the warning indicates that further bundle optimization is possible.
+
+The warning has not been hidden by increasing the configured size limit.
+
+## 3. Dependency Security
+
+The dependency audit was performed using:
+
+```bash
+npm audit
+```
+
+Latest recorded result:
+
+- Zero reported vulnerabilities.
+
+This result reflects the dependency tree at the time of the audit. It does not guarantee that future dependency versions or application code are vulnerability-free.
+
+## 4. Manual Browser Testing
+
+The application was manually checked in Google Chrome.
+
+### Desktop
+
+Tested at:
+
+- 1366 × 768
+
+Checked:
+
+- Globe rendering and interaction.
+- Search and paradigm filtering.
+- Language selection.
+- Inspector behavior.
+- Timeline interaction.
+- Comparison interface.
+- Playground controls.
+- Navigation and layout.
+- Browser console.
+
+### Tablet
+
+Tested at:
+
+- 768 × 1024
+- Portrait and landscape orientation.
+
+Checked:
+
+- Responsive layout changes.
+- Touch interactions.
+- Navigation and panel sizing.
+- Globe interaction.
+- Language selection.
+
+### Mobile
+
+Tested at:
+
+- 390 × 844
+- 320 × 568
+
+Checked:
+
+- Mobile layout and navigation.
+- Globe dragging and pinch zoom.
+- Marker selection.
+- Cluster interaction.
+- Language index.
+- Inspector content.
+- Timeline controls.
+- Touch-friendly controls.
+- Overflow and small-screen layout.
+
+### Additional visual checks
+
+The following situations were also tested:
+
+- Empty search results.
+- Long Python language records.
+- Comparison modal with JavaScript, Python, and Rust.
+- Chrome browser zoom at 200%.
+- Desktop layout after responsive changes.
+
+## 5. Keyboard Accessibility
+
+Keyboard navigation was tested throughout the application.
+
+Verified interactions include:
+
+- Moving between controls using Tab and Shift + Tab.
+- Activating focused controls with Enter and Space.
+- Closing relevant interface elements using Escape.
+- Navigating the historical timeline with arrow keys.
+- Using Home and End for timeline boundaries.
+- Using Page Up and Page Down for larger timeline steps.
+- Navigating language records and interface controls without a mouse.
+
+## 6. Screen Reader Testing
+
+Windows Narrator was used for manual accessibility testing.
+
+The checks included:
+
+- Reading interface labels.
+- Navigating interactive controls.
+- Reading language records.
+- Following the historical archive content.
+- Moving through the record and archive sections.
+
+The full Narrator walkthrough was completed successfully during manual testing.
+
+## 7. Code Playground Testing
+
+The code playground supports JavaScript and Python examples.
+
+### JavaScript
+
+- Execute example code.
+- Display output.
+- Copy code.
+- Reset examples.
+- Handle execution errors.
+- Apply worker execution timeouts and output limits.
+
+### Python
+
+- Load the Pyodide runtime.
+- Execute Python examples.
+- Display output.
+- Copy and reset code.
+- Handle runtime loading and execution errors.
+
+The playground was manually tested with both supported languages.
+
+Python's first runtime load requires downloading Pyodide resources, so the initial experience depends on network availability.
+
+### Security and isolation limitation
+
+Web Workers and execution limits improve responsiveness and isolate execution from the main interface, but they should not be considered a secure sandbox for running arbitrary hostile code.
+
+## 8. Production Preview
+
+The local production preview was started successfully after building the application.
+
+Command:
+
+```bash
+npm exec vite -- preview
+```
+
+The resulting production version was opened in Chrome and manually checked.
+
+This verifies the local production build, not the final hosted deployment.
+
+## 9. Hosting and Deployment
+
+The project uses GitHub as its public source-code repository.
+
+The selected hosting platform is Cloudflare Pages, using the Vite production build.
+
+Expected deployment configuration:
+
+| Setting | Value |
+|---|---|
+| Framework | Vite |
+| Production branch | `main` |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Root directory | Repository root |
+
+A successful local build does not by itself prove that the hosted deployment is working.
+
+The live deployment should be opened and checked after the correct Cloudflare Pages project has been published.
+
+## 10. Testing Limitations
+
+Some areas have not received dedicated compatibility or performance testing.
+
+- Firefox and Microsoft Edge have not received dedicated manual compatibility testing.
+- The manual browser checks were primarily performed in Chrome.
+- The automated tests do not replace testing on every physical device or graphics configuration.
+- Globe rendering and performance can vary with browser, GPU, and device capabilities.
+- Python runtime initialization depends on external resources being available.
+- Further optimization of the globe JavaScript bundle is possible.
+
+## 11. Verification Summary
+
+The recorded local verification results are:
+
+| Area | Result |
+|---|---|
+| Automated tests | 17 passed, 0 failed |
+| Vite production build | Successful |
+| Dependency audit | 0 reported vulnerabilities |
+| Local production preview | Successful |
+| Chrome desktop testing | Passed |
+| Tablet testing | Passed |
+| Mobile testing | Passed |
+| Touch interactions | Passed |
+| Keyboard navigation | Passed |
+| Windows Narrator | Passed |
+| 200% browser zoom | Passed |
+| JavaScript playground | Passed |
+| Python playground | Passed |
+
+These results describe the latest recorded local testing. They should not be interpreted as a guarantee of compatibility across every browser, device, or environment.
+
+---
+
+**CodeQuesta Atlas**
+
+*Tested, explored, and built to make programming history interactive.*

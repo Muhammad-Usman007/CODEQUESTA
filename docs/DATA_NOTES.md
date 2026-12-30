@@ -1,81 +1,179 @@
-# Dataset notes — Historical Repair 01
+# Historical Data & Research Notes
 
-This note documents the first source-backed review of the 17 records in `src/data/languages.js`.
-The goal is not to claim that every historical question is settled. It is to distinguish supported facts,
-editorial map choices, and missing records from one another.
+CodeQuesta Atlas contains a curated archive of 17 programming languages, covering the period from 1957 to 2016.
 
-## Data fields added
+This document explains how the historical data is organized, how the timeline dates were selected, how geographic locations should be understood, and how influence relationships are represented.
 
-- `milestone`: explains what the existing `year` represents for this record. It may be an initial implementation,
-  a major development period, a first public announcement, a public/open-source release, a published specification,
-  or a stable release. Do not compare years as if every record used the same type of event.
-- `releaseYear`: optional additional release date when the timeline anchor is a different event (currently Rust).
-- `locationBasis`: classifies how the map pin should be understood: documented development site/institution,
-  formative design meeting, company association, creator-associated approximation, organizational association,
-  or provisional/unverified pin.
-- `locationNote`: explains what the coordinate represents and what it does **not** prove.
-- `influenceNote`: records important known ancestry/inspirations that cannot be represented as graph edges because the
-  relevant languages are absent from this 17-record dataset, or explains why an edge is only a family-level shorthand.
-- `sources`: a list of source title, URL, and a short note describing what that source supports. These are data metadata;
-  the current inspector does not yet render a source panel.
+The goal is to make the historical information useful without presenting uncertain details as established facts.
 
-## Corrections in this review
+## 1. Dataset Structure
 
-| Record | Change | Reason |
-|---|---|---|
-| FORTRAN | Origin moved from San Jose to the IBM project-office vicinity at 590 Madison Avenue, New York; coordinates updated. | John Backus’s project history places the early offices near IBM headquarters at 590 Madison Avenue and says most of the language was designed in the annex. |
-| C | Removed FORTRAN as a parent. | Dennis Ritchie documents C’s direct ancestry as BCPL → B → C. B and BCPL are not included in this dataset. |
-| Haskell | Replaced Glasgow pin with Portland, labelled as the 1987 formative design meeting; creator attribution is now the Haskell Committee; removed Lisp parent. | The Haskell history identifies the Portland FPCA meeting as the beginning of the design process and Miranda as a major influence. The language was developed by a committee, not by one individual. |
-| Python | Removed C and Lisp parent edges. | The official Python history identifies ABC as Python’s predecessor; ABC is not in the dataset. The use of C to implement CPython does not establish C as a language-design parent. |
-| Lua | Creator field now names Roberto Ierusalimschy, Waldemar Celes, and Luiz Henrique de Figueiredo; removed C parent edge. | Lua’s official authors page credits all three. Implementation in C is not enough to claim C as a design ancestor. |
-| Ruby | Removed Python parent edge; retained Lisp. | Ruby’s official site lists Perl, Smalltalk, Eiffel, Ada, and Lisp as Matz’s inspirations; Python is not on that list. |
-| Go | Removed Python parent edge; retained C as a C-family representative. | Go’s official FAQ names the C family, Pascal/Modula/Oberon, and CSP-related languages as ancestors/influences. |
-| Kotlin | Replaced Haskell parent with JavaScript; retained Java. | JetBrains lists Java, C#, JavaScript, Scala, and Groovy as inspirations. |
-| TypeScript | Removed Java parent edge; retained JavaScript. | The Microsoft history frames TypeScript as adding types and tooling to JavaScript. Java is useful as a comparison language, but the sources used here do not establish it as a direct design parent. |
-| Swift | Removed C++ parent; added Rust; retained Haskell, Python, and Ruby. | Chris Lattner explicitly lists Rust, Haskell, Ruby, Python, Objective-C, C#, and CLU among influences. The latter three are not in this dataset. |
-| Rust | Timeline year changed from 2015 to 2010; added `releaseYear: 2015`; changed the milestone text. | The Rust project history says it was conceived as a Mozilla Research project around 2010, while Rust 1.0 arrived in 2015. This makes the Swift → Rust influence edge chronologically representable without pretending 2010 was the stable release. |
-| Zig | Removed Rust parent; retained C as a design-reference edge; location marked provisional. | Andrew Kelley’s 2016 introduction describes Zig’s C interoperability and goal of being more pragmatic than C, but does not establish New York as a development site or Rust as a direct parent. |
+The main dataset is stored in:
 
-## How to interpret the influence graph
+`src/data/languages.js`
 
-`influencedBy` is deliberately conservative: an edge should represent a documented design influence or a clearly described language-family relationship.
-It is not a list of every language that looks similar, shares syntax, or happens to be used to implement another language.
+Each language record contains the following information:
 
-This is why some records now have no parent in the current 17-language graph:
+| Field | Description |
+|---|---|
+| `id` | Unique identifier used internally by the application. |
+| `name` | Programming language name. |
+| `year` | Historical timeline anchor. |
+| `milestone` | Explains the historical event represented by the year. |
+| `releaseYear` | Optional additional release date when different from the timeline anchor. |
+| `creator` | Creator, research team, or committee responsible for the language. |
+| `origin` | Geographic or institutional context. |
+| `lat` / `lng` | Coordinates used to position the language marker. |
+| `locationBasis` | Describes the type of evidence behind the mapped location. |
+| `locationNote` | Explains what the location represents and its limitations. |
+| `paradigm` | Broad programming paradigm or classification. |
+| `influencedBy` | Links to documented influences represented in the archive. |
+| `influenceNote` | Additional context about ancestry or influences. |
+| `description` | Short historical and technical introduction. |
+| `runtime` | Determines whether an example can be executed in the playground. |
+| `code` | Example code associated with the language. |
+| `sources` | References supporting the historical information. |
 
-- C’s direct ancestors B and BCPL are absent.
-- Python’s predecessor ABC is absent.
-- Haskell’s major predecessor Miranda and other functional-language influences are absent.
-- Lua’s creator list and institutional history do not justify an automatic C implementation-language edge.
+## 2. Timeline and Historical Milestones
 
-For Go, C represents the broader C family, not the claim that Go is a direct derivative of C alone. For Kotlin, only the matching Java and JavaScript records are drawn; C#, Scala, and Groovy are not in the dataset. For Swift, only the matching Haskell, Python, Ruby, and Rust records are drawn. The Rust Reference also names Swift as an influence on Rust, but the chronology graph deliberately omits that later/reciprocal relationship because the graph only draws edges from earlier timeline anchors to later ones.
+The `year` field is not a universal first-release date.
 
-## How to interpret map pins
+Different programming languages have different development histories. A language may have been developed over several years before its first announcement, publication, or stable release.
 
-A map pin is not automatically a birthplace, headquarters, or exact room where a language was designed.
-Use `locationBasis` and `locationNote` to distinguish development sites and institutions from formative meetings or approximate company/creator associations.
+The `milestone` field explains what happened during the selected timeline year.
 
-- **FORTRAN:** pin marks the historical IBM office vicinity near 590 Madison Avenue, New York.
-- **Haskell:** pin marks the Portland 1987 meeting that initiated the design process; the committee’s work was collaborative and international.
-- **Java, JavaScript, Go, Kotlin, TypeScript, Swift:** pins are organizational associations, not building-level claims.
-- **Ruby, Rust, Zig:** the map locations remain approximate or provisional where the sources reviewed do not establish an exact development site. Do not present them as verified addresses.
+Some examples:
 
-## Existing timeline semantics
+| Language | Timeline year | Milestone |
+|---|---:|---|
+| FORTRAN | 1957 | First commercial debut; development began in 1954. |
+| C++ | 1985 | First commercial implementation; work began in 1979. |
+| Haskell | 1990 | Haskell 1.0 Report; the committee formed in 1987. |
+| Go | 2009 | Public open-source launch; development began at Google in 2007. |
+| Swift | 2014 | Public announcement; development began in 2010. |
+| Rust | 2010 | Project conception; stable 1.0 release followed in 2015. |
 
-The `year` field is the display anchor selected for each language. It is not a universal "first release" field. The `milestone` text says what happened in that year. Examples:
+Rust therefore has an additional `releaseYear` value of 2015.
 
-- FORTRAN: commercial debut in 1957; work began in 1954.
-- C++: first commercial implementation in 1985; work began in 1979.
-- Haskell: Haskell 1.0 Report in 1990; committee formed in 1987.
-- Go: open-source launch in 2009; project began at Google in 2007.
-- Swift: 2014 public announcement; work began in July 2010.
-- Rust: project conception around 2010; stable 1.0 release in 2015 (`releaseYear`). The influence graph uses the 2010 project-conception anchor and does not represent later reciprocal influences from post-2010 languages.
+This distinction matters because comparing every timeline year as though it represented the same type of release would be misleading.
 
-Do not display a bare year as if every entry means the same kind of event. The next UI pass should show `milestone` next to the year and expose `sources` in a "Historical sources" section.
+## 3. Historical Data Corrections
 
-## Sources and remaining work
+The dataset went through a source-backed historical review to correct several questionable locations, creator details, and influence relationships.
 
-The records changed in this pass contain linked source metadata, prioritizing creator statements, official project documentation, original histories, and institutional archives.
-This is a first source-backed pass, not a claim that every field in all 17 records has been exhaustively re-audited. Creator names, paradigms, descriptions, code samples, and several geographic associations still deserve a complete record-by-record review.
+| Language | Research correction |
+|---|---|
+| FORTRAN | Updated the origin to the vicinity of IBM's historical project offices near 590 Madison Avenue, New York. |
+| C | Removed FORTRAN as a parent. Its documented ancestry follows BCPL → B → C. |
+| Haskell | Updated the map location to Portland, associated with the formative 1987 design meeting. Creator attribution now recognizes the Haskell Committee. |
+| Python | Removed unsupported C and Lisp parent relationships. ABC is identified as its predecessor. |
+| Lua | Added all three credited creators: Roberto Ierusalimschy, Waldemar Celes, and Luiz Henrique de Figueiredo. |
+| Ruby | Removed Python as a parent while retaining the documented Lisp inspiration. |
+| Go | Removed Python as a parent and retained C as a representative of the broader C family. |
+| Kotlin | Replaced the Haskell relationship with JavaScript while retaining Java. |
+| TypeScript | Removed Java as a direct parent and retained JavaScript. |
+| Swift | Removed C++ and added Rust while retaining Haskell, Python, and Ruby. |
+| Rust | Changed the timeline anchor to its approximate 2010 conception and recorded the 2015 stable release separately. |
+| Zig | Removed Rust as a parent and marked the geographic location as provisional. |
 
-The source URLs are stored in each language record. They are not yet rendered in the inspector UI.
+These changes are intended to make the archive more historically defensible, not to claim that every question about programming-language history has been settled.
+
+## 4. Understanding Language Influence
+
+The `influencedBy` field represents documented design influence or a clearly described language-family relationship.
+
+It should not be treated as a complete ancestry database.
+
+A language can be implemented using another language without being directly influenced by it as a language design.
+
+For example, CPython being implemented in C does not establish C as a direct design parent of Python.
+
+Some important historical languages are also absent from the current 17-language collection:
+
+- BCPL and B are part of C's documented ancestry.
+- ABC is an important predecessor of Python.
+- Miranda was a major influence on Haskell.
+- C#, Scala, Groovy, Objective-C, and other influences are not all represented in the current archive.
+
+For that reason, `influenceNote` provides additional context where a relationship cannot be represented accurately by a graph edge.
+
+The graph is deliberately conservative. It favors documented relationships over visual similarity, shared syntax, or assumptions.
+
+The displayed graph also follows the archive's chronological timeline anchors rather than attempting to represent every historical influence in both directions.
+
+## 5. Geographic Locations
+
+The globe gives visitors a geographic way to explore programming-language history.
+
+However, a marker does not automatically identify the exact birthplace of a language.
+
+Different records use different types of geographic evidence:
+
+- **Documented development sites:** Locations supported by historical accounts of development.
+- **Institutions:** Universities, research laboratories, and organizations associated with development.
+- **Formative meetings:** Locations of important collaborative design meetings.
+- **Organizational associations:** Locations connected to a company or development organization.
+- **Approximate or provisional locations:** Geographic context where an exact development site has not been established.
+
+Some important examples:
+
+**FORTRAN:** The marker represents the historical IBM office vicinity near 590 Madison Avenue in New York.
+
+**Haskell:** The marker represents the 1987 Portland meeting that initiated the design process, not the birthplace of an individual creator.
+
+**Java, JavaScript, Go, Kotlin, TypeScript, and Swift:** Their mapped locations are organizational associations rather than claims about exact buildings where the languages originated.
+
+**Ruby, Rust, and Zig:** Their locations remain approximate or provisional where the research does not establish a definitive development site.
+
+The `locationBasis` and `locationNote` fields preserve this context within each record.
+
+## 6. Historical Sources
+
+Historical references are stored directly in each language record through the `sources` array.
+
+Each source contains:
+
+- A descriptive title.
+- A URL.
+- A note explaining which historical information it supports.
+
+The language inspector displays these references under **Historical sources**.
+
+The research prioritizes original histories, creator statements, official language documentation, institutional archives, and other relevant primary sources.
+
+The presence of a source does not automatically mean that every detail in a language record has been independently established by that source. Its accompanying note identifies the intended support.
+
+## 7. Current Scope and Limitations
+
+The current archive contains 17 selected languages. It is an educational introduction, not an exhaustive database of every programming language.
+
+Historical details can also be interpreted differently depending on whether a source refers to initial development, public announcement, publication, or stable release.
+
+Paradigm classifications are broad categories and cannot always capture the full nature of a language.
+
+Geographic markers are intended to provide useful historical context rather than precise historical coordinates for every development team.
+
+The influence graph represents only relationships included in the current dataset.
+
+These limitations are intentional and help keep the project transparent about what its information can and cannot establish.
+
+## 8. Updating the Dataset
+
+When adding or modifying a language record:
+
+1. Use reliable historical references for creator names, dates, and development history.
+2. Explain the selected timeline year through `milestone`.
+3. Add `releaseYear` when a meaningful release date differs from the timeline anchor.
+4. Record the basis of each geographic location.
+5. Avoid adding influence edges based only on implementation language or similar syntax.
+6. Include relevant information in `influenceNote` when the complete ancestry is outside the current dataset.
+7. Add source titles, URLs, and supporting notes to the record.
+8. Run the automated tests after modifying the dataset.
+
+The dataset should remain understandable, traceable, and cautious about historical uncertainty.
+
+---
+
+**CodeQuesta Atlas**
+
+*Programming languages have histories, and understanding those histories means understanding the people, places, and ideas behind them.*
