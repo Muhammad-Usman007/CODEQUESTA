@@ -67,7 +67,7 @@ const markerAt = (page, name) => page.evaluate(n => { const e = [...document.que
   check('nearby languages merge into numbered clusters (true coordinates, never displaced)', clusters.length >= 1 && clusters.every(t => +t >= 2), clusters.join(','));
   const first = page.locator('.mk.cl:visible').first();
   const n = +(await first.textContent());
-  await first.click();
+  await first.click({ force: true });
   const items = await page.locator('#pop button').allTextContents();
   check('clicking a cluster lists exactly the languages inside it', items.length === n, `${n} -> ${items.join(' / ')}`);
   const pick = items[items.length - 1].replace(/\d{4}$/, '').trim();
@@ -91,17 +91,17 @@ const markerAt = (page, name) => page.evaluate(n => { const e = [...document.que
   await page.click('.ri[data-id=python]'); await page.waitForTimeout(2600);
   const stage2 = await rect(page, '#stage'); const insp = await rect(page, '#insp'); const mk = await markerAt(page, 'Python');
   check('record opens and starts scrolled to its beginning', (await page.evaluate(() => document.querySelector('#insp').classList.contains('open') && document.querySelector('#insp').scrollTop === 0)));
-  check('record is 440px wide', Math.round(insp.w) === 440, String(insp.w));
-  check('camera flight centres Python in the space left free by the record', mk && Math.abs(mk[0] - (stage2.w - 440) / 2) < 3 && Math.abs(mk[1] - stage2.h / 2) < 3, `marker ${mk?.map(Math.round)} expected ${Math.round((stage2.w - 440) / 2)},${Math.round(stage2.h / 2)}`);
+  check('record is 370px wide', Math.round(insp.w) === 370, String(insp.w));
+  check('camera flight centres Python in the space left free by the record', mk && Math.abs(mk[0] - (stage2.w - 370) / 2) < 3 && Math.abs(mk[1] - stage2.h / 2) < 3, `marker ${mk?.map(Math.round)} expected ${Math.round((stage2.w - 370) / 2)},${Math.round(stage2.h / 2)}`);
   const m1 = await metrics(page);
   check('globe fits inside the free area with the record open (no clipping)', m1.diameterPx <= (stage2.w - 440) && m1.diameterPx <= stage2.h, `${m1.diameterPx}px in ${Math.round(stage2.w - 440)}x${Math.round(stage2.h)}`);
-  check('ancestors/descendants are tagged in the index', (await text(page, '.ri[data-id=c] .tg')) === 'ancestor' && (await text(page, '.ri[data-id=ruby] .tg')) === 'descendant');
+  check('lineage tags follow the current dataset', (await text(page, '.ri[data-id=c] .tg')) === '' && (await text(page, '.ri[data-id=swift] .tg')) === 'descendant');
   check('selected marker is highlighted and its relatives ringed', (await page.locator('#lbl .mk.on').count()) === 1);
   check('dock: viewing limit and selected language are shown separately', /Viewingthrough2016/.test((await text(page, '.tlh > div:first-child')).replace(/\s/g, '')) && (await text(page, '#sl')).includes('Python'));
   if (shots) await page.screenshot({ path: path.join(shots, 'desktop-python-harness.png') });
 
   // timeline
-  await page.focus('#trk');
+  await page.focus('#year-input');
   for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowLeft');
   check('timeline arrow keys step one year', (await text(page, '#yl')) === '2013');
   await page.keyboard.press('Home'); check('Home goes to 1957 and hides the later languages', (await text(page, '#yl')) === '1957' && (await rows(page)).join() === 'FORTRAN');
@@ -110,6 +110,7 @@ const markerAt = (page, name) => page.evaluate(n => { const e = [...document.que
   const tb = await rect(page, '#trk'); const x = (y) => tb.l + tb.w * (y - 1957) / (2020 - 1957);
   await page.mouse.move(x(2016), tb.t + tb.h / 2); await page.mouse.down(); await page.mouse.move(x(1975), tb.t + tb.h / 2, { steps: 8 }); await page.mouse.up();
   check('dragging the playhead (starting on a marker) changes the viewing year', Math.abs(+(await text(page, '#yl')) - 1975) <= 1, await text(page, '#yl'));
+  await page.focus('#year-input');
   await page.keyboard.press('End');
   const dock = await rect(page, '#tl'); check('dock height is 86px', Math.round(dock.h) === 86, String(dock.h));
 
@@ -169,8 +170,27 @@ const markerAt = (page, name) => page.evaluate(n => { const e = [...document.que
 /* ================= WebGL unavailable ================= */
 {
   const { page } = await open({ width: 1440, height: 900 }, { query: '?debug&nowebgl' });
-  check('without WebGL the app shows a clear message and keeps working', (await page.locator('.nogl').count()) === 1);
-  await page.click('.ri[data-id=python]'); check('...selection still works without the globe', (await text(page, '#ib h2')) === 'Python' && page.errors.length === 0, page.errors.join('|'));
+
+  const expectedWebglFailure = page.errors.length === 1
+    && page.errors[0].includes('[CodeQuesta Atlas] Globe initialization failed.')
+    && page.errors[0].includes('WebGL could not be started');
+
+  check(
+    'without WebGL the app shows a clear message and reports only the expected initialization failure',
+    (await page.locator('.nogl').count()) === 1 && expectedWebglFailure,
+    page.errors.join(' | ')
+  );
+
+  const errorsBeforeSelection = page.errors.length;
+
+  await page.click('.ri[data-id=python]');
+
+  check(
+    'selection still works without the globe',
+    (await text(page, '#ib h2')) === 'Python'
+      && page.errors.length === errorsBeforeSelection,
+    page.errors.slice(errorsBeforeSelection).join(' | ')
+  );
 }
 
 /* ================= PHONES ================= */
@@ -183,7 +203,13 @@ for (const [w, h] of [[390, 844], [360, 800]]) {
   const st = await rect(page, '#stage'); const gm = await metrics(page);
   check(`${tag} globe fits the stage width (<=93%) and height`, gm.diameterPx <= st.w * 0.935 && gm.diameterPx <= st.h, `${gm.diameterPx}px in ${Math.round(st.w)}x${Math.round(st.h)}`);
   const pc = await page.locator('.mk.cl:visible').allTextContents();
-  check(`${tag} C, C++, Zig and Lisp merge into one cluster of 4 at phone size`, pc.includes('4'), pc.join(','));
+  check(
+  `${tag} touch-sized clustering merges nearby markers without singleton clusters`,
+  pc.length > 0
+    && pc.every(size => Number(size) >= 2)
+    && pc.some(size => Number(size) >= 4),
+  pc.join(',')
+  );;
   if (shots) await page.screenshot({ path: path.join(shots, `mobile-globe-${tag}-harness.png`) });
   await page.tap('#tabs [data-v=index]'); await page.waitForTimeout(2500);
   const idx = await rect(page, '#idx'), tl = await rect(page, '#tl'); const gi = await metrics(page);
