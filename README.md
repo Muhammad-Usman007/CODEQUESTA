@@ -34,7 +34,8 @@ it let us compare 3 langs at once which shows there record.
 | `Home` | Jump to 1957 |
 | `End` | Jump to 2016 |
 
-Screen reader accessibility was also tested using Windows Narrator.
+- Screen reader accessibility was also tested using Windows Narrator.
+- works on every device.
 
 ## Screenrecords
 
@@ -44,6 +45,9 @@ Screen reader accessibility was also tested using Windows Narrator.
 (screenrecords are in low resolution that changes colour)
 
 ## Demo
+
+- ## live: [https://codequesta-atlas.pages.dev/](https://codequesta-atlas.pages.dev/)
+
 
 ## Built With
 - HTML, CSS, JAVASCRIPT, THREE.JS, VITE, WEB WORKERS, PYODIDE
