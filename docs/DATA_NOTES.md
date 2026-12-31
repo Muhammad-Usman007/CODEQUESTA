@@ -70,7 +70,7 @@ The dataset has undergone a source-backed historical review to correct questiona
 | Lua | Added all three credited creators: Roberto Ierusalimschy, Waldemar Celes, and Luiz Henrique de Figueiredo. |
 | Ruby | Removed Python as a parent while retaining the documented Lisp inspiration. |
 | Go | Removed Python as a parent and retained C as a representative of the broader C family. |
-| Kotlin | Removed Haskell as a parent and retained Java and JavaScript as dataset relationships. The JavaScript design-influence relationship needs stronger source verification. |
+| Kotlin | Removed Haskell as a parent and retained Java and JavaScript as dataset relationships. JetBrains' official FAQ identifies both among Kotlin's inspirations. |
 | TypeScript | Removed Java as a direct parent and retained JavaScript. |
 | Swift | Removed C++ as a direct parent and added Rust while retaining Haskell, Python, and Ruby. |
 | Rust | Changed the timeline anchor to its approximate 2010 conception and recorded the 2015 stable release separately. |
@@ -82,9 +82,9 @@ These corrections are intended to make the archive more historically defensible,
 
 The current dataset includes Java and JavaScript as Kotlin influences.
 
-However, the Kotlin language specification identifies Java, Scala, C#, and Groovy as inspirations. The JavaScript relationship should not be treated as firmly established without a more direct supporting source.
+JetBrains' official Kotlin FAQ explicitly lists Java, C#, JavaScript, Scala, and Groovy among the languages that inspired Kotlin. This supports retaining JavaScript as an influence in the archive.
 
-This relationship remains a research item rather than a settled historical conclusion.
+Source: [Kotlin FAQ – JetBrains](https://kotlinlang.org/docs/faq.html).
 
 ## 4. Understanding Language Influence
 
